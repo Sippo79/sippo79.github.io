@@ -206,7 +206,7 @@ CPUマルチ点   = 指数 ÷ (16×1.25×5.7≈114) × 100
 - 共通基盤 `shared/affiliate/` をそのまま使う（APIキー不要・秘密情報なし）。
 - 商品マスターにある製品（GPU・CPUなど）はマスターのリンク。無い製品は実行時に `search-only`（アフィリエイトID付きの検索リンク）として登録する。**商品ページURLを推測で作らない**。
 - 広告表記はフッターと購入リンク欄に表示。
-- Amazon PA-API / 楽天の商品検索APIは使っていない（理由は `shared/affiliate/README.md`）。自動価格更新は未対応。
+- Amazon の商品API（PA-API は廃止済み・後継 Creators API）/ 楽天の商品検索APIは使っていない（理由は `shared/affiliate/README.md`）。自動価格更新は未対応。
 
 ## 9. 完成イメージ（模式図）
 

@@ -8,7 +8,7 @@ Amazon・楽天市場・Yahoo!ショッピングの購入導線を、**サイト
 
 | 知りたいこと | 場所 |
 |---|---|
-| **AmazonアソシエイトIDはどこ？** | `affiliate-config.js` の `amazon.associateTag` |
+| **AmazonアソシエイトIDはどこ？** | `affiliate-config.js` の `amazon.associateTag`（現在 `sippo11-22`。**サイト全体の `tag=` はここ1か所だけで決まる**） |
 | **楽天アフィリエイトIDはどこ？** | `affiliate-config.js` の `rakuten.affiliateId` |
 | **商品一覧はどこ？** | `affiliate-master.json` の `products` |
 | **リンク生成はどこ？** | `affiliate.js` の `buildAmazonUrl()` / `buildRakutenUrl()` |
@@ -119,8 +119,14 @@ SippoRecommend.renderUpgrade({
   すべて取り除いた形にしてください。この形が表記ゆれ吸収のキーになります。
 - **`url` を空のままでも動きます**。その場合は「Amazonで探す」＝
   アソシエイトID付きの検索URLになります（誤った商品にリンクするより安全）。
-- 後から個別の商品リンク（`amzn.to/...` など）を取得したら `url` に入れ、
-  `status` を `active` にしてください。
+- 商品ページへ直リンクしたいときは、**ASINを確認できた場合だけ** `asin` に入れ、
+  `status` を `active` にしてください（`/dp/{ASIN}/ref=nosim?tag={ID}` を自動生成）。
+  ASINが不明・推測の商品は空のまま（＝検索リンク）にします。
+- ⚠️ **Amazonの `url` に `amzn.to/...` の短縮URLは入れない**でください。短縮URLは発行時の
+  アソシエイトIDが中に固定され、`affiliate-config.js` を変えても追従しません
+  （2026-11-21 に旧ID `sippo79-22` の短縮URLを全件外しました）。
+  `amazon.co.jp` の通常URLを入れた場合は、`tag=` が自動で設定値に付け替わります。
+  `scripts/test-amazon-links.js` が短縮URL・IDの直書きを検出します。
 
 GPU GUIDE で表示したい場合は `gpu-guide/gpus.json` にもGPU情報の追加が必要です
 （こちらは性能スコアや解説文など、購入導線とは別のコンテンツ側のデータ）。
@@ -356,7 +362,8 @@ Amazon / 楽天はBot対策やリダイレクトがあり、HTTPステータス�
 
 **Amazon**（優先順に判定）
 
-1. `amazon.url` に登録済みの個別URL（既存の `amzn.to/...` 短縮リンク）→ そのまま使う
+1. `amazon.url` に登録済みの個別URL → `amazon.co.jp` の通常URLなら `tag=` を設定値に付け替えて使う
+   （`amzn.to` 短縮URLは付け替えられないため登録しない運用。2026-11-21 以降、登録0件）
 2. `amazon.asin` があれば公式形式 `https://www.amazon.co.jp/dp/{ASIN}/ref=nosim?tag={ID}`
 3. どちらも無ければキーワード検索 `https://www.amazon.co.jp/s?k={keyword}&tag={ID}`
 
@@ -368,9 +375,17 @@ Amazon / 楽天はBot対策やリダイレクトがあり、HTTPステータス�
 
 ### なぜ公式APIを使わないのか
 
-- **Amazon PA-API 5.0** … 利用には「アクティブなアソシエイトアカウントで
-  **直近30日以内に3件以上の適格販売**」が必要。実績を作るまで使えません。
-  実績ができるまでは通常のアソシエイトリンクで運用するのが公式の想定手順です。
+- **Amazon の商品API**（2026-11-21 に公式ドキュメントで確認）
+  - **PA-API 5.0 は廃止済み**。呼び出すと HTTP 403（`AccessDeniedException`）が返り、
+    後継の **Creators API** への移行が案内されています。旧 Access Key / Secret Key は Creators API では使えません。
+  - Creators API の登録は「**適格販売の紹介実績があり、プログラムに最終承認された**アソシエイト」だけ
+    （登録できるのはアカウントの主所有者のみ）。公式ページに件数の明記は無く、
+    第三者の解説では「過去30日で10件」とされています。申請前にアソシエイト・セントラルで確認してください。
+  - 認証は OAuth 2.0（Credential ID / Credential Secret）。秘密情報はブラウザに置けないため、
+    使う場合はサーバー側（Supabase Edge Functions 等）が必要です。
+  - 取得データのキャッシュは、価格など Offers が **1時間**、画像・商品情報・商品URLが **1日**まで
+    （Creators API のベストプラクティス）。静的HTMLに価格や画像を書き込む運用はできません。
+  - 実績ができるまでは、通常のアソシエイトリンク（このサイトの方式）で運用します。
 - **楽天ウェブサービス（商品検索API）** … 2026年の仕様変更で、`applicationId` に加えて
   **`accessKey`（秘密鍵）が必須**になりました。秘密鍵はブラウザに置けないため、
   GitHub Pages の静的サイトのフロントからは安全に呼べません
@@ -382,7 +397,7 @@ Amazon / 楽天はBot対策やリダイレクトがあり、HTTPステータス�
 - API障害・レート制限・仕様変更の影響を受けない
 - ページ表示が速い（追加のネットワーク往復なし）
 
-将来 PA-API が使えるようになった場合も、`affiliate-master.json` の
+将来 Creators API を使えるようになった場合も、`affiliate-master.json` の
 `amazon.asin` を埋めていけば商品ページへの直リンクに切り替わります。
 リンク生成の入口は `buildAmazonUrl()` 1か所なので、差し替えも局所的です。
 
@@ -405,7 +420,7 @@ Amazon / 楽天はBot対策やリダイレクトがあり、HTTPステータス�
 - 楽天アフィリエイトID（同上）
 
 🚫 絶対に入れてはいけない（GitHubにpushされます）
-- Amazon PA-API の Access Key / Secret Key
+- Amazon Creators API の Credential ID / Credential Secret（旧 PA-API の Access Key / Secret Key も）
 - 楽天ウェブサービスの `accessKey`
 - その他あらゆる Secret / Private Token
 
@@ -488,3 +503,8 @@ GA4 → レポート → リアルタイム、または 探索 で
 - 商品名のHTMLエスケープ（XSS対策）
 - 実データ（`gpus.json` 63件 / `builds.json` 75件 / `games.json` 25件）での
   マッチング率と誤リンクの有無
+
+Amazonリンクの一元管理は `node scripts/test-amazon-links.js` で検証します
+（IDの形式・旧IDや短縮URLの残存・`tag=` の直書き・全商品の生成URL・ASIN直リンク・
+通常URLの `tag` 付け替え・アソシエイトの必須表記）。
+`node scripts/check-affiliate-links.js --shop amazon` は、着地URLの `tag=` が設定値と違う直リンクを「要確認」にします。

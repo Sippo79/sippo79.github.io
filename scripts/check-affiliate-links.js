@@ -19,6 +19,7 @@
  *    正常       2xx で最終URLが正しいショップのドメイン内、
  *               かつ本文に売り切れ表示が無い
  *    要確認     403・429（Bot対策の可能性）/ タイムアウト /
+ *               ★Amazonの着地URLの tag= が affiliate-config.js の値と違う★ /
  *               トップ・エラーページ着地 /
  *               ★HTTP 200 だが本文が「取扱いがありません」等★
  *    リンク切れ  404 / 410（明確に存在しない）
@@ -32,6 +33,26 @@ const fs = require('fs');
 const path = require('path');
 
 const MASTER_PATH = path.join(__dirname, '..', 'shared', 'affiliate', 'affiliate-master.json');
+const CONFIG_PATH = path.join(__dirname, '..', 'shared', 'affiliate', 'affiliate-config.js');
+
+/* 設定ファイルの Amazon アソシエイトID（着地URLの tag= と照合する） */
+function readAmazonTag() {
+  try {
+    const sb = {}; sb.window = sb;
+    require('vm').runInNewContext(fs.readFileSync(CONFIG_PATH, 'utf8'), sb);
+    return (sb.SIPPO_AFFILIATE_CONFIG && sb.SIPPO_AFFILIATE_CONFIG.amazon.associateTag) || '';
+  } catch (e) { return ''; }
+}
+const AMAZON_TAG = readAmazonTag();
+
+/* Amazonの着地URLの tag= が設定値と違えば、その値を返す（同じ・判別不能なら null） */
+function amazonTagMismatch(shop, finalUrl) {
+  if (shop !== 'amazon' || !AMAZON_TAG) return null;
+  let u; try { u = new URL(finalUrl); } catch (e) { return null; }
+  const tags = u.searchParams.getAll('tag');
+  if (tags.length === 1 && tags[0] === AMAZON_TAG) return null;
+  return tags.length ? tags.join(',') : '(なし)';
+}
 
 /* ---------------- 引数 ---------------- */
 function parseArgs(argv) {
@@ -235,6 +256,10 @@ async function checkOne(entry, args) {
         // HTTPは200だが、本文に売り切れ表示がある
         result.verdict = '要確認';
         result.note = '売り切れ/掲載終了の可能性（本文: 「' + soldOutMark + '」）';
+      } else if (amazonTagMismatch(shop, result.finalUrl || url)) {
+        // amzn.to 等の短縮URLは発行時のIDが固定され、設定ファイルの変更に追従しない
+        result.verdict = '要確認';
+        result.note = 'アソシエイトIDが設定値と違う（tag=' + amazonTagMismatch(shop, result.finalUrl || url) + ' / 設定: ' + AMAZON_TAG + '）';
       } else if (looksLikeLandingPage(shop, result.finalUrl || url)) {
         result.verdict = '要確認';
         result.note = '商品ページではなくトップ/エラーページに着地した可能性';

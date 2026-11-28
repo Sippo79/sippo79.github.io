@@ -18,70 +18,71 @@ const affiliateResultBox = document.querySelector("#affiliate-result-links");
 // URLの追加・変更は shared/affiliate/affiliate-master.json を
 // 編集してください（このファイルではありません）。
 // 移行確認が完了したら、この定義ブロックは削除して構いません。
+// 2026-11-21: amazon の amzn.to 短縮URLは旧アソシエイトID（sippo79-22）固定のため空にしました。
 // ============================================================
 const gpuAffiliateLinks = [
   {
     match: ["rtx 3050"],
-    amazon: "https://amzn.to/4unpTv3",
+    amazon: "",
   },
   {
     match: ["rtx 3060"],
     exclude: ["rtx 3060 ti"],
-    amazon: "https://amzn.to/4vfHO7x",
+    amazon: "",
   },
   {
     match: ["rtx 4060 ti"],
-    amazon: "https://amzn.to/49wDhoR",
+    amazon: "",
   },
   {
     match: ["rtx 4060"],
     exclude: ["rtx 4060 ti"],
-    amazon: "https://amzn.to/4wYIVdm",
+    amazon: "",
     rakuten: "https://a.r10.to/hPgdeX",
   },
   {
     match: ["rtx 4070"],
     exclude: ["rtx 4070 super", "rtx 4070 ti super"],
-    amazon: "https://amzn.to/4vhVmzx",
+    amazon: "",
   },
   {
     match: ["rtx 4070 super"],
-    amazon: "https://amzn.to/4nTl5vy",
+    amazon: "",
     rakuten: "https://a.r10.to/hPZfxv",
   },
   {
     match: ["rtx 4080"],
     exclude: ["rtx 4080 super"],
-    amazon: "https://amzn.to/4dDK7vf",
+    amazon: "",
   },
   {
     match: ["rtx 4080 super"],
-    amazon: "https://amzn.to/4u0bDI7",
+    amazon: "",
   },
   {
     match: ["rtx 5060"],
     exclude: ["rtx 5060 ti"],
-    amazon: "https://amzn.to/42YIO41",
+    amazon: "",
     rakuten: "https://a.r10.to/hk5Kq2",
   },
   {
     match: ["rtx 5060 ti"],
-    amazon: "https://amzn.to/4wXYAtA",
+    amazon: "",
     rakuten: "https://a.r10.to/hYQ01W",
   },
   {
     match: ["rtx 5070"],
     exclude: ["rtx 5070 ti"],
-    amazon: "https://amzn.to/49u0cRO",
+    amazon: "",
     rakuten: "https://a.r10.to/hkKZsl",
   },
   {
     match: ["rtx 5070 ti"],
-    amazon: "https://amzn.to/4wTXy1G",
+    amazon: "",
   },
   {
     match: ["rtx 5080"],
-    amazon: "https://amzn.to/4uJYm7S",
+    amazon: "",
     rakuten: "https://a.r10.to/hgP6kS",
   },
   {
@@ -89,29 +90,29 @@ const gpuAffiliateLinks = [
   },
   {
     match: ["rx 9060 xt"],
-    amazon: "https://amzn.to/4dX3w9t",
+    amazon: "",
   },
   {
     match: ["rx 7800 xt"],
-    amazon: "https://amzn.to/3RxIK8V",
+    amazon: "",
   },
   {
     match: ["rx 7600"],
     exclude: ["rx 7600 xt"],
-    amazon: "https://amzn.to/4uzVPwZ",
+    amazon: "",
   },
   {
     match: ["rx 7700 xt"],
-    amazon: "https://amzn.to/432paUQ",
+    amazon: "",
   },
   {
     match: ["rx 9070"],
     exclude: ["rx 9070 xt"],
-    amazon: "https://amzn.to/3RSnbQl",
+    amazon: "",
   },
   {
     match: ["rx 9070 xt"],
-    amazon: "https://amzn.to/3Q5xL69",
+    amazon: "",
     rakuten: "https://a.r10.to/h5xl0b",
   },
 ];
@@ -714,7 +715,7 @@ function renderPriceEstimate(build) {
     </section>`;
 }
 
-/* 強化版の結果では金額を部品カード（想定価格）に出すので、ここでは
+/* 強化版の結果では金額を部品カード（参考価格）に出すので、ここでは
  * 予算超過の注意と価格の注記だけを出す（同じ金額を2回並べない）。 */
 function renderPriceNotes(build) {
   const api = window.SippoBuildPrice;
@@ -948,6 +949,9 @@ async function loadPartPrices() {
     const response = await fetch("/shared/parts/part-prices.json");
     if (!response.ok) throw new Error("part-prices.json fetch failed");
     partPrices = await response.json();
+    // 予算帯の説明（index.html の data-price-basis-month）を価格データの基準月にそろえる。静的HTMLの値は初期表示用
+    const m = /^(\d{4})-(\d{2})/.exec(String((partPrices && partPrices._meta && partPrices._meta.updated) || ""));
+    if (m) document.querySelectorAll("[data-price-basis-month]").forEach((el) => { el.textContent = Number(m[1]) + "年" + Number(m[2]) + "月"; });
   } catch {
     partPrices = null;
   }
@@ -1098,7 +1102,8 @@ function renderSpecGrid(a, gpuGuideUrl, fitHeadline) {
     },
     { key: "memory", icon: "🗂️", label: "メモリ", value: a.ram },
     { key: "storage", icon: "⚡", label: "SSD", value: a.storage },
-    { key: "price", icon: "💴", label: "想定価格", value: a.priceText || `${a.budgetMan}万円前後`, total: a.priceText ? a.total : null, sub: a.priceText ? `${a.priceLabel}・BTO完成品の目安` : "予算の目安" },
+    // 価格の基準が古い（未確認）ときに「想定価格」と書くと今の値段に読めるため、ラベルは「参考価格」、時点は sub に出す（2026-11-22）
+    { key: "price", icon: "💴", label: "参考価格", value: a.priceText || `${a.budgetMan}万円前後`, total: a.priceText ? a.total : null, sub: a.priceText ? `${a.priceShortLabel || a.priceLabel}・BTO完成品の目安` : "予算の目安" },
     { key: "usage", icon: "🎯", label: "用途", value: a.usageLabel },
     { key: "res", icon: "🖥️", label: "推奨解像度", value: fitHeadline, sub: `選んだ条件: ${a.resolutionLabel}` },
   ];
@@ -1559,7 +1564,7 @@ async function leaveCurrentResult() {
   await wait(180);
 }
 
-/* 想定価格のカウントアップ。表示は既存と同じ「約〇万円」の粒度を守る
+/* 参考価格のカウントアップ。表示は既存と同じ「約〇万円」の粒度を守る
  * （途中だけ小数1桁、最後は build-price.js の formatEstimate と同じ文字列に戻す）。 */
 function countUpPrice(el, total, finalText, delayMs) {
   if (!el || !Number.isFinite(total) || prefersReducedMotion() || typeof requestAnimationFrame !== "function") return;

@@ -144,7 +144,7 @@
   - `node scripts/test-cross-links.js` … サイト間のGPU導線（61件 / 2026-09-03〜）。
     旧形式 `?gpu=` の残存、GPU名→id解決、遷移先の実在、生成物の要素欠落を検証する。
 - **アクセス解析 GA4**（`shared/analytics/`、2026-11-13〜）: 測定ID `G-NDQ8GTKGHC` と送信条件は **`shared/analytics/sippo-analytics.js` の1か所だけ**。各ページの head は `<script src="/shared/analytics/sippo-analytics.js"></script>` の1行（gtag.js を直書きしない。生成スクリプト4本も同じ）。本番 https://sippo-pc.jp 以外では送信しない／page_view に content_group（サービスID）／URLのトークン類・メールアドレスを除去／相談室へのリンク `consult_cta_click`・別サービスへのリンク `cross_service_click` を自動計測（data-track・data-affiliate-track 付きは対象外＝二重計測なし）。イベント一覧と GA4 管理画面の必須設定（拡張計測の「履歴イベントに基づくページの変更」オフ・カスタムディメンション）は `shared/analytics/README.md`。テスト `node scripts/test-analytics.js`。⚠️ ローダーを変えたら pc-build-check / gpu-guide / game-pc-guide の SW 版を上げる。
-- **運営管理ツール Sippo CONTROL**（`_control/`、2026-11-13〜）: ローカル専用の Node サーバー（依存なし・127.0.0.1のみ・トークン認証）。Search Console / GA4 Data / PageSpeed Insights の各 API（無料・サービスアカウントの読み取り専用）でデータを取り、`_control/data/`（git管理外）に保存。サイトのファイルは読むだけ。テスト `node _control/test/test-control.js`。⚠️ ルートに `.nojekyll` を置くと `_control/` が公開されるので置かない。
+- **運営管理ツール Sippo CONTROL**（`_control/`、2026-11-13〜）: ローカル専用の Node サーバー（依存なし・127.0.0.1のみ・トークン認証）。Search Console / GA4 Data / PageSpeed Insights の各 API（無料・サービスアカウントの読み取り専用）でデータを取り、`_control/data/`（git管理外）に保存。サイトのファイルは読むだけ。テスト `node _control/test/test-control.js`・`test-dashboard.js`。アクセス分析（全体状況・検索キーワード・閲覧ページ。2026-11-22〜）は GSC と GA4 を URL で並べるだけで同一ユーザーとして結び付けない。GA4 のページ別「検索から入った訪問」はデータセット ga4-landing-channel。⚠️ ルートに `.nojekyll` を置くと `_control/` が公開されるので置かない。
 - **バックエンド**: 原則なし。例外は PC構成投稿サイトの **Supabase**（次項）
 - **申し込み導線**: PC相談室の500円ワンコイン相談は **Squareの決済リンク**へ誘導。Square側で決済完了後にGoogleフォームへ自動遷移する設定が完了済み（フォーム送信まで完了して受付完了）。サイト側に決済機能・カートは実装していない（Square側の既存決済リンクへの外部遷移のみ）。無料の事前問い合わせは引き続きGoogleフォーム直リンク。
 - **アフィリエイト**: **共通基盤 `shared/affiliate/`**（2026-08-18〜）
@@ -223,17 +223,17 @@
 ## 3-2. アフィリエイト（サイト全体 / 2026-08-18〜）
 
 - **方式**: **実行時に外部APIを呼ばない**。アフィリエイトID付きURLをその場で組み立てる。
-  - **Amazon PA-API は未使用** … 利用条件が「直近30日以内に3件以上の適格販売」。実績を作るまで使えない。
-    ※2026-11-18 追記: PA-API v5 は 2026年春に終了し **Creators API** へ移行済み。Creators API は「過去30日で10件の適格販売」＋OAuth（秘密情報はサーバー側）で、
-    画像URLの保存は24時間まで（画像そのものの保存は不可）。静的サイトのままでは使えないため未採用（使うならサーバー側で1日1回以上取り直す仕組みが必要）。
+  - **Amazon の商品APIは未使用**（2026-11-21 公式ドキュメントで再確認）… PA-API 5.0 は廃止済み（呼ぶと HTTP 403）で、後継は **Creators API**。
+    登録は「適格販売の紹介実績があり最終承認済み」のアソシエイトのみ（公式に件数の明記なし。第三者の解説では過去30日で10件）。認証は OAuth 2.0（Credential ID / Secret＝サーバー側に置く）。
+    キャッシュは価格（Offers）1時間・画像/商品情報/URL 1日まで。静的サイトのままでは使えないため未採用（使うならサーバー側で定期的に取り直す仕組みが必要）。
   - **楽天の商品検索APIは未使用** … 2026年の仕様変更で秘密鍵 `accessKey` が必須になり、
     静的サイト（GitHub Pages）のフロントからは安全に呼べないため。
   - 結果として **APIキーが無くてもサイトは完全に動く**。API障害の影響も受けない。
-- **アフィリエイトID**（設定済み / 2026-08-18）:
-  Amazon アソシエイト `sippo79-22`、楽天アフィリエイトID `56aa006c.76706573.56aa006d.849ed47b`。
+- **アフィリエイトID**（設定済み / 2026-08-18、Amazonは 2026-11-21 に変更）:
+  Amazon アソシエイト `sippo11-22`（旧 `sippo79-22`。`tag=` は `affiliate-config.js` の1か所だけで決まる）、楽天アフィリエイトID `56aa006c.76706573.56aa006d.849ed47b`。
   どちらもアフィリエイトURLに必ず載る**公開前提の値**なので `affiliate-config.js` に置いてよい。
 - **リンクの優先順位**（**直リンク → 検索リンク → 非表示** の3段階）:
-  - Amazon: ①商品マスターの個別URL（既存の `amzn.to`）→ ②ASIN から `/dp/{ASIN}/ref=nosim?tag=` → ③キーワード検索
+  - Amazon: ①商品マスターの個別URL（amazon.co.jp の通常URLは `tag` を設定値へ付け替え。`amzn.to` はIDが固定されるため登録しない＝2026-11-21 に全件外した）→ ②ASIN から `/dp/{ASIN}/ref=nosim?tag=` → ③キーワード検索（現在は全商品この経路）
   - 楽天: ①商品マスターの個別URL（既存の `a.r10.to`）→ ②楽天市場の検索URL（IDがあれば `hb.afl.rakuten.co.jp` でラップ）
 - **リンク切れ・販売終了へのフォールバック**（2026-08-18〜）:
   直リンク先が売り切れ・掲載終了になっても行き止まりにせず、**同じ商品の検索結果へ逃がす**。
@@ -372,7 +372,7 @@ GPU一覧に着地する」「参考価格が表示されない」が発生し�
 - **GA4 の管理画面設定**（2026-11-13 共通ローダー化・ユーザー側で実施。対象は従来のプロパティ G-NDQ8GTKGHC）: ①拡張計測の「ブラウザの履歴イベントに基づくページの変更」を**オフ**（replaceState/pushState を使うページでページビューが重複するため・必須）②カスタムディメンション登録（product_id・shop・placement・from_service・to_service・gpu_id・filter）③データ保持14か月。手順は `shared/analytics/README.md`。
 - **プライバシーポリシーの公開前確認**（2026-11-14 `/privacy/` 作成・未公開。問い合わせ先は sippo.pc@gmail.com〔親サイトのフッターも同じ〕）: 制定日、運営者の氏名・住所を請求時に回答する旨、相談情報の保管期間、PC構成投稿サイトの Discord 通知の有無、Yahoo!ショッピングのアフィリエイトの提供元を運営者が確認する。内容を変えたら `node scripts/test-privacy.js`。
 - **Sippo CONTROL の Google 接続**（2026-11-13 構築・ユーザー側で実施）: サービスアカウント鍵を `_control/secrets/google-service-account.json` に置き、Search Console（制限付き）・GA4（閲覧者）に追加 → 設定画面でプロパティを入力。手順は `_control/README.md`。
-- **http:// が https:// へリダイレクトされない**（2026-11-13 CONTROL の本番応答確認で再確認。**2026-11-15 も再現**: `http://sippo-pc.jp/`・`/gpu-guide/`・`/game-pc-guide/games/gta5.html` が HEAD/GET とも 200・Location なし、`http://www.sippo-pc.jp/` は 301 で `http://sippo-pc.jp/`（http のまま）。証明書は sippo-pc.jp・www の両方で有効〔Let's Encrypt・2027-01-12 まで〕）: `http://sippo-pc.jp/` が 200。GitHub Pages の Settings → Pages →「Enforce HTTPS」を確認。
+- **http:// が https:// へリダイレクトされない**（2026-11-13 CONTROL の本番応答確認で再確認。**2026-11-15 も再現**: `http://sippo-pc.jp/`・`/gpu-guide/`・`/game-pc-guide/games/gta5.html` が HEAD/GET とも 200・Location なし、`http://www.sippo-pc.jp/` は 301 で `http://sippo-pc.jp/`（http のまま）。**2026-11-22 も再現**（`http://sippo-pc.jp/`・`/game-pc-guide/games/gta5.html` とも 200・Location なし・転送0回。`http://www.` は 301 でパスを保ったまま `http://sippo-pc.jp/…`、`https://www.` は 301 で `https://sippo-pc.jp/…`。canonical は https。CONTROL の本番応答確認も 2026-11-22 15:08 に再実行し同じ結果を記録）。証明書は sippo-pc.jp・www の両方で有効〔Let's Encrypt・2027-01-12 まで〕）: `http://sippo-pc.jp/` が 200。GitHub Pages の Settings → Pages →「Enforce HTTPS」を確認。
 - **PC BUILDER 公開前の確認**（2026-10-30 作成・同日データ拡充・未コミット）: ①実機（PC・スマホ）で目視確認 ②`node pc-builder/validate-parts.js` の「主要仕様が不足」4件（SF850 の奥行き、ケース3件のベイ数）③PC BUILD CHECK の静的75ページ（`builds/*.html`）には導線未設置（`generate-builds.ps1` の再生成は過去に事故があったため見送り。診断結果画面には設置済み）④専用OGP画像（現在は親共通 `assets/ogp.png` を暫定流用）⑤ショップ価格は未登録（`parts.json` の `shops[]`）。CPUの仕様は Wikipedia 世代別ページの製品表（版を固定・二次情報と明記）で、AMD・Intel 公式との照合は未実施。MSI・GIGABYTE・Crucial・Kingston・Seasonic・be quiet!・Noctua・NZXT・Thermaltake は公式サイトが自動取得を拒否、ASRock は本文がJS描画で読めず、製品を登録していない（迂回はしない）。
 - **PC BUILDER の参考価格**（2026-10-30〜、2026-10-31 にGPUを追加）: 価格は3区分（実売確認価格／参考中央値／参考価格〔未確認〕）で、合計とコスパには確認日つきの前2つだけを入れる。CPU・GPUチップの価格は 2026-11-14 から共通パーツデータ `shared/catalog/`（cpu.json の lowest・gpu.json の market-median）。それ以外は `pc-builder/data/prices.json`（価格.com 人気ランキング掲載の最安値を手で確認・千円単位・確認日と出典つき）。**45日（`shared/catalog/config.json` の `pricing.staleAfterDays`）で「古い」表示になるので、手で更新する**（自動取得はしない）。メモリ・SSDは既存の `part-prices.json` の値が実売と大きく違うため使わない（`rules.json` の `pricing.suspendFallback`）。GPUは gpus.json の値のまま、実売との差（約1.3〜1.7倍・2026-10-30確認）を画面で注意している。
 - **実クリックの計上確認**（ユーザー側で実施）。公開後に実際にボタンを押し、
@@ -528,7 +528,7 @@ GitHub Pages（本番）への反映状況。「本番反映済み」= 公開URL
 | pc-consult 500円相談のSquare決済リンク化 | ⏳ コミット・push待ち（本番未反映） |
 | pc-consult 1,500円 ゲーム向けPC構成・購入相談（ココナラ導線）の追加 | ⏳ コミット・push待ち（本番未反映） |
 | 共通アフィリエイト基盤 `shared/affiliate/` の実装 | ✅ 完了（push済み） |
-| アフィリエイトID（Amazon / 楽天）の入力 | ✅ 完了（`sippo79-22` / 楽天ID 設定済み） |
+| アフィリエイトID（Amazon / 楽天）の入力 | ✅ 完了（Amazon `sippo11-22`〔2026-11-21 変更〕/ 楽天ID 設定済み） |
 | 楽天検索URLの二重エンコード修正 | ✅ 完了（push済み） |
 | リンク切れ・販売終了フォールバック（`status` 拡張） | ✅ 完了 |
 | リンク切れ診断 `scripts/check-affiliate-links.js` | ✅ 完了（手動実行・自動書き換えなし） |

@@ -185,6 +185,18 @@ check("販売価格と誤認させない断り書きがある", /販売価格で
   check("予算に収まる場合も「予算内」とは書かない（文言なし）", within.isOver === false && within.text === null);
 }
 
+// 予算帯の説明（index.html）に書いた基準月が part-prices.json の _meta.updated と一致する（2026-11-22〜）
+{
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const pp = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "shared", "parts", "part-prices.json"), "utf8"));
+  const mm = /^(\d{4})-(\d{2})/.exec(pp._meta.updated);
+  const want = Number(mm[1]) + "年" + Number(mm[2]) + "月";
+  const got = (html.match(/data-price-basis-month>([^<]*)</) || [])[1];
+  check("予算帯の説明の基準月が価格データと一致（" + want + "）", got === want, got);
+  check("予算の選択肢に根拠の無い「人気」表記がない", !/<option[^>]*>[^<]*人気/.test(html));
+  check("結果の価格カードを「想定価格」と呼ばない（今の値段に読めるため）", !/label: "想定価格"/.test(fs.readFileSync(path.join(__dirname, "script.js"), "utf8")));
+}
+
 // 予算・価格が壊れた入力で例外を投げない（診断画面を落とさない）
 check("予算が不正でも落ちない", BP.evaluateBudgetFit(200000, "abc") === null);
 check("価格が不正でも落ちない", BP.evaluateBudgetFit(NaN, 200000) === null);

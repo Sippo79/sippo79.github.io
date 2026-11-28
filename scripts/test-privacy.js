@@ -49,7 +49,7 @@ ok('構造化データ（パンくず）が正しいJSON', (() => { try { return
 const body = html.replace(/<head[\s\S]*?<\/head>/i, '');
 ok('【要確認】などの下書きの印が残っていない', !/【|要確認|公開前確認|TODO/.test(body));
 ok('管理ツール・認証情報に触れていない', !/_control|secrets|service_account|private_key|access-token/.test(html));
-ok('アフィリエイト用のIDを本文に書かない', !/sippo79-22|56aa006c/.test(html));
+ok('アフィリエイト用のIDを本文に書かない', !/sippo79-22|sippo11-22|56aa006c/.test(html));
 ok('制定日がある', /制定日：\d{4}年\d{1,2}月\d{1,2}日/.test(body));
 const ids = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const hashLinks = [...body.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);

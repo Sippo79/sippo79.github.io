@@ -33,7 +33,9 @@
 // v17: 共通アフィリエイトの商品カードに、楽天で発行した画像リンク（item.imageLink）をそのまま表示（affiliate.js・affiliate.css・affiliate-master.json）。
 // v18: 楽天カードのボタン文言を行き先に合わせる（商品を見る／価格を比較）・販売状態の注記・RTX 5070 Ti の発行画像（affiliate.js・affiliate.css・affiliate-master.json）。
 // v19: 楽天の画像リンクだけで紹介する製品（RTX 5070 を 12G VENTUS 2X OC、RTX 5060 を 8G VENTUS 2X OC V1 に変更し、旧モデルの価格比較ボタンを外す）（affiliate.js・affiliate.css・affiliate-master.json）。
-const CACHE_NAME = 'pc-build-check-v19';
+// v20（2026-11-22 追記）: 予算帯の基準月の明示・価格カードを「参考価格」に・静的75ページの予算帯ラベルを診断画面と統一、も同じ版で配信。
+// v20: Amazonアソシエイトのトラッキングを新IDへ変更し、旧ID固定の amzn.to 短縮リンクを外して設定ファイルのIDで生成する検索リンクへ（affiliate-config.js・affiliate.js・affiliate-master.json・script.js）。
+const CACHE_NAME = 'pc-build-check-v20';
 
 const STATIC_ASSETS = [
   './',

@@ -138,7 +138,8 @@ function trackOnce(name, html) {
   ok('rtx5070: 写真付きの形', html.includes('sippo-aff-item--issued') && !html.includes('sippo-aff-item--noimg'));
   ok('rtx5070: テーマ（GPU名）と製品を区別する表記', html.includes('RTX 5070搭載の一製品'));
   ok('rtx5070: Amazonは検索と分かる文言', html.includes('RTX 5070搭載製品をAmazonで探す') && html.includes('特定の商品ではありません'));
-  ok('rtx5070: Amazonの短縮リンクを維持', html.includes('href="' + P.rtx5070.amazon.url + '"'));
+  // 2026-11-21: 旧ID固定の amzn.to を外し、設定ファイルのIDが付く検索リンクへ（遷移先は従来と同じ「RTX 5070 の検索結果」）
+  ok('rtx5070: Amazonは設定IDの付いた検索リンク', !P.rtx5070.amazon.url && html.includes('href="https://www.amazon.co.jp/s?k=GeForce%20RTX%205070&amp;tag=sippo11-22"') && !html.includes('amzn.to'));
   ok('rtx5070: 広告表記を維持', html.includes('【PR】'));
   trackOnce('rtx5070', html);
   // 一覧（compact）では写真を出さないので、画像リンクだけの製品は出さない（旧モデルの名前・リンクも出ない）

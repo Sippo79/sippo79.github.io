@@ -322,7 +322,7 @@
     if (!a.ramGb) return null;
     if (a.ramGb >= 64) return "動画編集や配信など、重い作業を同時にこなせるよう" + a.ramGb + "GB。";
     if (a.ramGb >= 32) return "今のゲーミングPCとして余裕を持たせて" + a.ramGb + "GB。ゲーム中にブラウザや通話を開いても安心です。";
-    return "予算内に収めるため" + a.ramGb + "GB。ゲーム中心なら足ります。あとから32GBへ増やすこともできます。";
+    return "価格を抑えるため" + a.ramGb + "GB。ゲーム中心なら足ります。あとから32GBへ増やすこともできます。";
   }
 
   function storageReason(a) {

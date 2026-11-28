@@ -1,8 +1,8 @@
 {
   "_meta": {
     "description": "シッポPC 共通アフィリエイト商品マスター。全サイトがこの1ファイルを参照します。編集方法は shared/affiliate/README.md を参照。",
-    "version": 5,
-    "updatedAt": "2026-11-18",
+    "version": 6,
+    "updatedAt": "2026-11-21",
     "statusValues": {
       "active": "個別アフィリエイトURL（またはASIN）が設定済み。直リンクへ誘導する。直リンクが無ければ検索へフォールバック。",
       "search-only": "直リンクを使わず、アフィリエイトID付きの検索URLのみを出す（誤商品リンクにならない安全な導線）。",
@@ -21,7 +21,8 @@
     "itemNotes": "linkType:\"exact\" の直リンクは、遷移先の具体的な製品を各ショップの item に記録する（maker / name / model / destination / checkedAt）。item がある直リンクだけが商品カード（メーカー名・製品名・型番・写真）で表示される。GPU名（例: RTX 5070）と、実際に売っている製品（例: MSI GeForce RTX 5070 12G VENTUS 2X）を区別するため。image は利用許諾を確認できた写真だけを入れる（src / width / height / source / license。提供元がリンク先を指定する場合は href）。無ければ null のまま＝写真なしのカード。",
     "imageLinkNotes": "rakuten.item.imageLink は楽天アフィリエイトで発行した「画像のみ」（link_type=pict）の商品リンクHTML。ガイドライン（発行HTMLの変更・属性の追加削除・指定サイズ以外への変更の禁止）に従い、html は発行されたまま1文字も変えずに保存し、そのままカードの写真欄に入れる。destination は html の pc= の転送先と一致させる（テストで検証）。転送先が item の製品と同じメーカー・製品名・型番であることを確認してから登録する（OC の有無・V1 等の版違いで別モデルになるもの、訳あり品は登録しない）。一覧（compact）では表示しない。",
     "destinationTypeNotes": "rakuten.item.destinationType はボタン（url の短縮リンク）の行き先の種類。\"item\"＝特定ショップの商品ページ →「楽天市場で商品を見る」、\"compare\"＝同一製品の複数ショップを並べた楽天の製品ページ（product.rakuten.co.jp/product/）→「楽天市場で価格を比較」。短縮リンクを差し替えたら転送先を確認して destination と一緒に更新する（テストで destination と一致を検査）。saleNote はショップが表記する販売状態（例: 並行輸入品）で、詳細カードに小さく表示する。imageLinkHeld は照合で不一致・判断不能だった発行リンクの記録（表示に使わない）。",
-    "imageOnlyNotes": "rakuten.linkType:\"image-only\" は、楽天の販売店ボタン（短縮リンク）が無く、発行画像リンク（item.imageLink）だけで製品を紹介する状態。url は空にし、検索リンクも作らない。詳細カードでは写真（発行HTMLそのまま）と「商品画像を押すと、楽天市場のショップページが開きます」の案内を出し、写真を出さない一覧（compact）では楽天を出さない。新製品の短縮リンクを発行したら url に入れ、linkType を exact に戻す（item.destination と転送先を一致させる）。previousUrl は外した旧リンクの控え（表示に使わない）。"
+    "imageOnlyNotes": "rakuten.linkType:\"image-only\" は、楽天の販売店ボタン（短縮リンク）が無く、発行画像リンク（item.imageLink）だけで製品を紹介する状態。url は空にし、検索リンクも作らない。詳細カードでは写真（発行HTMLそのまま）と「商品画像を押すと、楽天市場のショップページが開きます」の案内を出し、写真を出さない一覧（compact）では楽天を出さない。新製品の短縮リンクを発行したら url に入れ、linkType を exact に戻す（item.destination と転送先を一致させる）。previousUrl は外した旧リンクの控え（表示に使わない）。",
+    "amazonNotes": "Amazonの tag=（アソシエイトID）は shared/affiliate/affiliate-config.js の amazon.associateTag だけで決まる。amazon.url には amzn.to 等の短縮URLを登録しない（発行時のIDが中に固定され、設定を変えても追従しない）。商品ページへ直リンクしたいときは asin を入れる（/dp/{ASIN}/ref=nosim?tag= を自動生成）。amazon.co.jp の通常URLを url に入れた場合も tag は設定値へ自動で付け替わる。2026-11-21 に旧ID sippo79-22 の短縮URL（products 23件・legacy 19件）を外した（products は previousUrl に記録）。"
   },
   "products": {
     "rtx3060": {
@@ -32,10 +33,12 @@
       "gpu": "GeForce RTX 3060",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4vfHO7x",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 3060",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4vfHO7x",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx3060」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -121,10 +124,12 @@
       "gpu": "GeForce RTX 3080",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/3REumeT",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 3080",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/3REumeT",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 3080」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/hPTDw0",
@@ -168,10 +173,12 @@
       "gpu": "GeForce RTX 4060",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/3PGja0D",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4060",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/3PGja0D",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4060」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/hkGGfE",
@@ -214,10 +221,12 @@
       "gpu": "GeForce RTX 4060 Ti",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4f61LsH",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4060 Ti",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4f61LsH",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4060ti」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -241,10 +250,12 @@
       "gpu": "GeForce RTX 4070",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dvaIe4",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4070",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dvaIe4",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4070」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -268,10 +279,12 @@
       "gpu": "GeForce RTX 4070 SUPER",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4nTl5vy",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4070 SUPER",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4nTl5vy",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx4070super」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/h5lHSz",
@@ -315,10 +328,12 @@
       "gpu": "GeForce RTX 4070 Ti SUPER",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4f5qCgd",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4070 Ti SUPER",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4f5qCgd",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4070ti」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。※旧リンクの検索語は SUPER を含まず無印 RTX 4070 Ti が混ざっていたため、keyword「GeForce RTX 4070 Ti SUPER」で正しい製品の検索になった。"
       },
       "rakuten": {
         "url": "",
@@ -342,10 +357,12 @@
       "gpu": "GeForce RTX 4080 SUPER",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/49fjwSO",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4080 SUPER",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/49fjwSO",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4080super」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -369,10 +386,12 @@
       "gpu": "GeForce RTX 5060",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/49ODTWY",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 5060",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/49ODTWY",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 5060」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -450,10 +469,12 @@
       "gpu": "GeForce RTX 5070",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/49u0cRO",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 5070",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/49u0cRO",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx5070」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -498,10 +519,12 @@
       "gpu": "GeForce RTX 5070 Ti",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/42RGjAw",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 5070 Ti",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/42RGjAw",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 5070ti」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/hPcwmv",
@@ -545,10 +568,12 @@
       "gpu": "GeForce RTX 5080",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dIIhIs",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 5080",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dIIhIs",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 5080」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/hko5fa",
@@ -591,10 +616,12 @@
       "gpu": "GeForce RTX 5090",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dtIlwP",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 5090",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dtIlwP",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx5090」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -684,10 +711,12 @@
       "gpu": "Radeon RX 7600",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4uzVPwZ",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7600",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4uzVPwZ",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rx7600」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -707,10 +736,12 @@
       "gpu": "Radeon RX 7700 XT",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dZhzfM",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7700 XT",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dZhzfM",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rx7700xt」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -734,10 +765,12 @@
       "gpu": "Radeon RX 7800 XT",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4tQZZiM",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7800 XT",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4tQZZiM",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rx7800xt」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -761,10 +794,12 @@
       "gpu": "Radeon RX 7900 GRE",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dskY6H",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7900 GRE",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dskY6H",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rx7900gre」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -788,10 +823,12 @@
       "gpu": "Radeon RX 7900 XT",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4eZvZxw",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7900 XT",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4eZvZxw",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rx7900xt」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -815,10 +852,12 @@
       "gpu": "Radeon RX 7900 XTX",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4fECru3",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 7900 XTX",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4fECru3",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「RX7900xtx」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -842,10 +881,12 @@
       "gpu": "Radeon RX 9070",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/49lJq7n",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 9070",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/49lJq7n",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「RX9070」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -869,10 +910,12 @@
       "gpu": "Radeon RX 9070 XT",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4wOgOxo",
+        "url": "",
         "asin": "",
         "keyword": "Radeon RX 9070 XT",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4wOgOxo",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「RX9070xt」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "https://a.r10.to/h5394b",
@@ -1289,10 +1332,12 @@
       "gpu": "GeForce RTX 3050",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4unpTv3",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 3050",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4unpTv3",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx3050」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -1734,10 +1779,12 @@
       "gpu": "GeForce RTX 4080",
       "aliases": [],
       "amazon": {
-        "url": "https://amzn.to/4dDK7vf",
+        "url": "",
         "asin": "",
         "keyword": "GeForce RTX 4080",
-        "linkType": "search"
+        "linkType": "search",
+        "previousUrl": "https://amzn.to/4dDK7vf",
+        "previousNote": "2026-11-21 まで使用。遷移先は検索「rtx 4080」で、短縮URL内に旧アソシエイトID（sippo79-22）が固定されていた。アソシエイトID変更に伴い、keyword による検索リンク（associateTag 付き・affiliate.js が生成）へ変更。"
       },
       "rakuten": {
         "url": "",
@@ -2816,7 +2863,7 @@
       "amazon": {
         "url": "",
         "asin": "",
-        "keyword": "PCケース ATX ミドルタワ エアフロー"
+        "keyword": "PCケース ATX ミドルタワー エアフロー"
       },
       "rakuten": {
         "url": "",
@@ -3611,56 +3658,56 @@
     "gpus": {
       "rtx5090": {
         "name": "GeForce RTX 5090",
-        "amazon": "https://amzn.to/4dtIlwP",
+        "amazon": "",
         "rakuten": "https://a.r10.to/h8WZ1x",
         "yahoo": "https://yahoo.jp/t5UQrN",
         "status": "active"
       },
       "rtx5080": {
         "name": "GeForce RTX 5080",
-        "amazon": "https://amzn.to/4dIIhIs",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hko5fa",
         "yahoo": "https://yahoo.jp/gUAiP8",
         "status": "active"
       },
       "rtx5070ti": {
         "name": "GeForce RTX 5070 Ti",
-        "amazon": "https://amzn.to/42RGjAw",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hPcwmv",
         "yahoo": "https://yahoo.jp/J4_fuy",
         "status": "active"
       },
       "rtx5070": {
         "name": "GeForce RTX 5070",
-        "amazon": "https://amzn.to/xxxxx",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hkSdhv",
         "yahoo": "https://yahoo.jp/BRuvXb",
         "status": "active"
       },
       "rtx5060ti": {
         "name": "GeForce RTX 5060 Ti",
-        "amazon": "https://amzn.to/3RrYUR9",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hFAAgo",
         "yahoo": "https://yahoo.jp/S2sFeH",
         "status": "active"
       },
       "rtx5060": {
         "name": "GeForce RTX 5060",
-        "amazon": "https://amzn.to/49ODTWY",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hkpsZz",
         "yahoo": "https://yahoo.jp/ztV_6C",
         "status": "active"
       },
       "rtx4080super": {
         "name": "GeForce RTX 4080 SUPER",
-        "amazon": "https://amzn.to/49fjwSO",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hkys0x",
         "yahoo": "https://yahoo.jp/Lsec9X",
         "status": "active"
       },
       "rtx4070tisuper": {
         "name": "GeForce RTX 4070 Ti SUPER",
-        "amazon": "https://amzn.to/4f5qCgd",
+        "amazon": "",
         "rakuten": "https://a.r10.to/h53CJ4",
         "yahoo": "https://yahoo.jp/uVFwYk",
         "status": "active"
@@ -3674,28 +3721,28 @@
       },
       "rtx4070": {
         "name": "GeForce RTX 4070",
-        "amazon": "https://amzn.to/4dvaIe4",
+        "amazon": "",
         "rakuten": "https://a.r10.to/h5lQoZ",
         "yahoo": "https://yahoo.jp/ifhvFWv",
         "status": "active"
       },
       "rtx4060ti": {
         "name": "GeForce RTX 4060 Ti",
-        "amazon": "https://amzn.to/4f61LsH",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hFAAqX",
         "yahoo": "https://yahoo.jp/9iTRo9",
         "status": "active"
       },
       "rtx4060": {
         "name": "GeForce RTX 4060",
-        "amazon": "https://amzn.to/3PGja0D",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hkGGfE",
         "yahoo": "https://yahoo.jp/JsWemN",
         "status": "active"
       },
       "rtx3080": {
         "name": "GeForce RTX 3080",
-        "amazon": "https://amzn.to/3REumeT",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hPTDw0",
         "yahoo": "https://yahoo.jp/4pmjAN",
         "status": "active"
@@ -3730,14 +3777,14 @@
       },
       "rx9070xt": {
         "name": "Radeon RX 9070 XT",
-        "amazon": "https://amzn.to/4wOgOxo",
+        "amazon": "",
         "rakuten": "https://a.r10.to/h5394b",
         "yahoo": "https://yahoo.jp/_EQXSy",
         "status": "active"
       },
       "rx9070": {
         "name": "Radeon RX 9070",
-        "amazon": "https://amzn.to/49lJq7n",
+        "amazon": "",
         "rakuten": "",
         "yahoo": "https://yahoo.jp/dmoCpX",
         "status": "sold-out",
@@ -3745,7 +3792,7 @@
       },
       "rx7900xtx": {
         "name": "Radeon RX 7900 XTX",
-        "amazon": "https://amzn.to/4fECru3",
+        "amazon": "",
         "rakuten": "",
         "yahoo": "https://yahoo.jp/mEWboU",
         "status": "sold-out",
@@ -3753,28 +3800,28 @@
       },
       "rx7900xt": {
         "name": "Radeon RX 7900 XT",
-        "amazon": "https://amzn.to/4eZvZxw",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hPFmPH",
         "yahoo": "https://yahoo.jp/ixo_TF",
         "status": "active"
       },
       "rx7900gre": {
         "name": "Radeon RX 7900 GRE",
-        "amazon": "https://amzn.to/4dskY6H",
+        "amazon": "",
         "rakuten": "https://a.r10.to/h5wlC5",
         "yahoo": "https://yahoo.jp/iDoC3K",
         "status": "active"
       },
       "rx7800xt": {
         "name": "Radeon RX 7800 XT",
-        "amazon": "https://amzn.to/4tQZZiM",
+        "amazon": "",
         "rakuten": "https://a.r10.to/hgEfCo",
         "yahoo": "https://yahoo.jp/sbnabe",
         "status": "active"
       },
       "rx7700xt": {
         "name": "Radeon RX 7700 XT",
-        "amazon": "https://amzn.to/4dZhzfM",
+        "amazon": "",
         "rakuten": "",
         "yahoo": "https://yahoo.jp/7hXLpZ",
         "status": "sold-out",

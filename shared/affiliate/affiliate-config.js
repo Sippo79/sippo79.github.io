@@ -13,7 +13,8 @@
  *       → 同上。アフィリエイトURLに載る公開値です。
  *
  *  🚫 絶対に入れてはいけない:
- *     - Amazon PA-API の Access Key / Secret Key
+ *     - Amazon Creators API の Credential ID / Credential Secret
+ *       （旧 PA-API の Access Key / Secret Key も同様。PA-API は廃止済み）
  *     - 楽天ウェブサービスの accessKey（2026年新仕様の秘密鍵）
  *     - その他あらゆる Secret / Private Token
  *     → これらが必要になったら Supabase Edge Functions 等の
@@ -30,8 +31,17 @@
       /* AmazonアソシエイトのトラッキングID。例: "sippopc-22"
          アソシエイト管理画面 → 右上のトラッキングID で確認できます。
          未設定の場合、Amazonリンクは「タグなしURL」になります
-         （＝リンクは開くが収益にはならない）。 */
-      associateTag: 'sippo79-22',
+         （＝リンクは開くが収益にはならない）。
+
+         ★サイト全体のAmazonリンクの tag= はこの1か所で決まります★
+           - ASIN直リンク（/dp/{ASIN}/ref=nosim?tag=）
+           - キーワード検索（/s?k=…&tag=）
+           - 商品マスターに登録した amazon.co.jp の通常URL（tag を自動で付け替え）
+         ⚠️ amzn.to の短縮URLは発行時のIDが中に埋め込まれ、ここを変えても
+            変わりません。商品マスターには登録しないでください
+            （scripts/test-amazon-links.js が検出します）。
+         2026-11-21 に旧ID sippo79-22 から変更。 */
+      associateTag: 'sippo11-22',
 
       /* Amazon.co.jp のホスト。通常は変更不要。 */
       host: 'https://www.amazon.co.jp',

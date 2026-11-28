@@ -12,8 +12,8 @@
     "modified": "2026-11-18"
   },
   "games/battlefield": {
-    "hash": "d5b3f7cfad783bb6",
-    "modified": "2026-10-30"
+    "hash": "1a0205d5d46b0146",
+    "modified": "2026-11-22"
   },
   "games/biohazard-requiem": {
     "hash": "eaa4f1b8bebfe201",
@@ -28,8 +28,8 @@
     "modified": "2026-10-30"
   },
   "games/cod": {
-    "hash": "7dcfbc9192ff11b9",
-    "modified": "2026-10-30"
+    "hash": "d7302a6b277078fd",
+    "modified": "2026-11-22"
   },
   "games/cyberpunk2077": {
     "hash": "6a76119388346c7d",
@@ -52,8 +52,8 @@
     "modified": "2026-10-30"
   },
   "games/gta5": {
-    "hash": "ecb663a08eed3b63",
-    "modified": "2026-11-15"
+    "hash": "c5620deca6034c91",
+    "modified": "2026-11-22"
   },
   "games/helldivers2": {
     "hash": "e0c597470136fb87",
@@ -68,8 +68,8 @@
     "modified": "2026-10-30"
   },
   "games/modern-warfare-4": {
-    "hash": "6915d89bbcd6a955",
-    "modified": "2026-10-30"
+    "hash": "b5ab59064c50cdac",
+    "modified": "2026-11-22"
   },
   "games/monster-hunter": {
     "hash": "78e06bba245be7d4",
@@ -92,8 +92,8 @@
     "modified": "2026-11-18"
   },
   "games/rainbowsixsiege": {
-    "hash": "8b6c6d5dd0c849cc",
-    "modified": "2026-10-30"
+    "hash": "ce6aad98a1185e6d",
+    "modified": "2026-11-22"
   },
   "games/rust": {
     "hash": "92a8440db43b1c24",
@@ -116,11 +116,11 @@
     "modified": "2026-10-30"
   },
   "games/wardogs": {
-    "hash": "e8ad3d41df7722ca",
-    "modified": "2026-10-30"
+    "hash": "e87b4980016b388e",
+    "modified": "2026-11-22"
   },
   "index": {
-    "hash": "94eb1d2ec34b5120",
-    "modified": "2026-11-18"
+    "hash": "d6ce5d6006116244",
+    "modified": "2026-11-22"
   }
 }

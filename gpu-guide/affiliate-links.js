@@ -12,6 +12,9 @@
 // 現時点では後方互換のため window.gpuAffiliateLinks の設定を残しています。
 // script.js の旧方式関数（getGpuAffiliateLink 等）はこのデータを参照しますが、
 // gpu-detail.js は新方式（masterData）を使っているため実質未参照です。
+//
+// 2026-11-21: Amazon の amzn.to 短縮URLは旧アソシエイトID（sippo79-22）が中に固定されて
+// いたため空にしました。Amazonリンクは共通基盤が affiliate-config.js のIDで生成します。
 // ============================================================
 
 const gpuAffiliateLinks = {
@@ -21,22 +24,22 @@ const gpuAffiliateLinks = {
   "RTX 3070 Ti": createEmptyAffiliateLinks(),
   "RTX 3080": createAffiliateLinks({
     rakuten: "https://a.r10.to/hPTDw0",
-    amazon: "https://amzn.to/3REumeT",
+    amazon: "",
     yahoo: "https://yahoo.jp/4pmjAN",
   }),
   "RTX 4060": createAffiliateLinks({
     rakuten: "https://a.r10.to/hkGGfE",
-    amazon: "https://amzn.to/3PGja0D",
+    amazon: "",
     yahoo: "https://yahoo.jp/JsWemN",
   }),
   "RTX 4060 Ti": createAffiliateLinks({
     rakuten: "https://a.r10.to/hFAAqX",
-    amazon: "https://amzn.to/4f61LsH",
+    amazon: "",
     yahoo: "https://yahoo.jp/9iTRo9",
   }),
   "RTX 4070": createAffiliateLinks({
     rakuten: "https://a.r10.to/h5lQoZ",
-    amazon: "https://amzn.to/4dvaIe4",
+    amazon: "",
     yahoo: "https://yahoo.jp/ifhvFWv",
   }),
   "RTX 4070 SUPER": createAffiliateLinks({
@@ -45,42 +48,42 @@ const gpuAffiliateLinks = {
   }),
   "RTX 4070 Ti SUPER": createAffiliateLinks({
     rakuten: "https://a.r10.to/h53CJ4",
-    amazon: "https://amzn.to/4f5qCgd",
+    amazon: "",
     yahoo: "https://yahoo.jp/uVFwYk",
   }),
   "RTX 4080 SUPER": createAffiliateLinks({
     rakuten: "https://a.r10.to/hkys0x",
-    amazon: "https://amzn.to/49fjwSO",
+    amazon: "",
     yahoo: "https://yahoo.jp/Lsec9X",
   }),
   "RTX 5060": createAffiliateLinks({
     rakuten: "https://a.r10.to/hkpsZz",
-    amazon: "https://amzn.to/49ODTWY",
+    amazon: "",
     yahoo: "https://yahoo.jp/ztV_6C",
   }),
   "RTX 5060 Ti": createAffiliateLinks({
     rakuten: "https://a.r10.to/hFAAgo",
-    amazon: "https://amzn.to/3RrYUR9",
+    amazon: "",
     yahoo: "https://yahoo.jp/S2sFeH",
   }),
   "RTX 5070": createAffiliateLinks({
     rakuten: "https://a.r10.to/hkSdhv",
-    amazon: "https://amzn.to/xxxxx",
+    amazon: "",
     yahoo: "https://yahoo.jp/BRuvXb",
   }),
   "RTX 5070 Ti": createAffiliateLinks({
     rakuten: "https://a.r10.to/hPcwmv",
-    amazon: "https://amzn.to/42RGjAw",
+    amazon: "",
     yahoo: "https://yahoo.jp/J4_fuy",
   }),
   "RTX 5080": createAffiliateLinks({
     rakuten: "https://a.r10.to/hko5fa",
-    amazon: "https://amzn.to/4dIIhIs",
+    amazon: "",
     yahoo: "https://yahoo.jp/gUAiP8",
   }),
   "RTX 5090": createAffiliateLinks({
     rakuten: "https://a.r10.to/h8WZ1x",
-    amazon: "https://amzn.to/4dtIlwP",
+    amazon: "",
     yahoo: "https://yahoo.jp/t5UQrN",
   }),
   "RX 6600": createEmptyAffiliateLinks(),
@@ -89,37 +92,37 @@ const gpuAffiliateLinks = {
   "RX 7600": createEmptyAffiliateLinks(),
   "RX 7700 XT": createAffiliateLinks({
     rakuten: "", // Radeon RX 7700 XT: 売り切れ/掲載終了のため無効化（旧URL: https://a.r10.to/hgs8If）
-    amazon: "https://amzn.to/4dZhzfM",
+    amazon: "",
     yahoo: "https://yahoo.jp/7hXLpZ",
   }),
   "RX 7800 XT": createAffiliateLinks({
     rakuten: "https://a.r10.to/hgEfCo",
-    amazon: "https://amzn.to/4tQZZiM",
+    amazon: "",
     yahoo: "https://yahoo.jp/sbnabe",
   }),
   "RX 7900 GRE": createAffiliateLinks({
     rakuten: "https://a.r10.to/h5wlC5",
-    amazon: "https://amzn.to/4dskY6H",
+    amazon: "",
     yahoo: "https://yahoo.jp/iDoC3K",
   }),
   "RX 7900 XT": createAffiliateLinks({
     rakuten: "https://a.r10.to/hPFmPH",
-    amazon: "https://amzn.to/4eZvZxw",
+    amazon: "",
     yahoo: "https://yahoo.jp/ixo_TF",
   }),
   "RX 7900 XTX": createAffiliateLinks({
     rakuten: "", // Radeon RX 7900 XTX: 売り切れ/掲載終了のため無効化（旧URL: https://a.r10.to/hgs8tW）
-    amazon: "https://amzn.to/4fECru3",
+    amazon: "",
     yahoo: "https://yahoo.jp/mEWboU",
   }),
   "RX 9070": createAffiliateLinks({
     rakuten: "", // Radeon RX 9070: 売り切れ/掲載終了のため無効化（旧URL: https://a.r10.to/hk2Oby）
-    amazon: "https://amzn.to/49lJq7n",
+    amazon: "",
     yahoo: "https://yahoo.jp/dmoCpX",
   }),
   "RX 9070 XT": createAffiliateLinks({
     rakuten: "https://a.r10.to/h5394b",
-    amazon: "https://amzn.to/4wOgOxo",
+    amazon: "",
     yahoo: "https://yahoo.jp/_EQXSy",
   }),
 };

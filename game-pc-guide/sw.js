@@ -21,7 +21,9 @@
 // v18: 共通アフィリエイトの商品カードに、楽天で発行した画像リンク（item.imageLink）をそのまま表示（affiliate.js・affiliate.css・affiliate-master.json）。
 // v19: 楽天カードのボタン文言を行き先に合わせる（商品を見る／価格を比較）・販売状態の注記・RTX 5070 Ti の発行画像（affiliate.js・affiliate.css・affiliate-master.json）。
 // v20: 楽天の画像リンクだけで紹介する製品（RTX 5070 を 12G VENTUS 2X OC、RTX 5060 を 8G VENTUS 2X OC V1 に変更し、旧モデルの価格比較ボタンを外す）（affiliate.js・affiliate.css・affiliate-master.json）。
-const CACHE_VERSION = 'v20';
+// v21（2026-11-22 追記）: GTA5 ページの GTA6 発売済みの反映・新作ラベルの期限切れによる再生成も同じ版で配信。
+// v21: Amazonアソシエイトのトラッキングを新IDへ変更し、旧ID固定の amzn.to 短縮リンクを外して設定ファイルのIDで生成する検索リンクへ（affiliate-config.js・affiliate.js・affiliate-master.json）。
+const CACHE_VERSION = 'v21';
 const CACHE_NAME = `game-pc-guide-${CACHE_VERSION}`;
 const OFFLINE_URL = '/game-pc-guide/offline.html';
 

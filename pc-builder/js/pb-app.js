@@ -997,7 +997,10 @@
     var sc = S.calc[S.active].score;
     $('pbMtParts').textContent = pr.done + '/' + pr.total;
     $('pbMtPerf').textContent = isNum(sc.axes.game.score) ? 'ゲーム ' + sc.axes.game.score : '—';
-    $('pbMtBuild').textContent = sc.prices.rows.length ? '約' + man(sc.prices.total) : '—';
+    // 合計に入っていないパーツ（目安しかない・価格情報なし）があれば「〜」を付け、全パーツ込みの金額に見せない（2026-11-22）
+    var mtExtra = sc.prices.refRows.length + sc.prices.unpriced.filter(function (u) { return u.category !== 'gpuboard' || sc.prices.boardPriced; }).length;
+    $('pbMtBuild').textContent = sc.prices.rows.length ? '約' + man(sc.prices.total) + (mtExtra ? '〜' : '') : '—';
+    $('pbMtBuild').title = sc.prices.rows.length && mtExtra ? '価格がわからない' + mtExtra + '点を除いた合計' : '';
     var n = 0;
     Object.keys(cur().items).forEach(function (k) { n += (cur().items[k] || []).length; });
     $('pbMtPv').textContent = n ? n + '点' : '見る';

@@ -18,7 +18,9 @@
  *
  *  【設計方針】
  *   - 実行時に外部APIを叩かない（＝APIキー不要・障害の影響を受けない）。
- *     Amazon PA-API は「直近30日で3件の売上」が利用条件で、まだ使えない。
+ *     Amazon の商品API は PA-API 5.0 が廃止され（呼ぶと HTTP 403）、後継の Creators API は
+ *     適格販売の実績＋最終承認済みのアソシエイトのみ利用可・OAuth の秘密情報が必要で、
+ *     静的サイトのフロントからは使えない（2026-11-21 公式ドキュメントで確認）。
  *     楽天の商品検索APIは2026年新仕様で秘密鍵 accessKey が必須になり、
  *     静的サイト（GitHub Pages）のフロントからは安全に呼べない。
  *     → 「アフィリエイトID付きURLをその場で組み立てる」方式を採用。
@@ -198,8 +200,29 @@
    * ------------------------------------------------------------------ */
 
   /**
+   * amazon.co.jp の通常URLの tag= を、設定ファイルのアソシエイトIDに揃える。
+   *   - 既存の tag=（旧IDなど）は取り除いてから付け直す
+   *   - tag が未設定なら tag= を外したURLを返す
+   *   - amazon.co.jp 以外（amzn.to 等）は手を付けずにそのまま返す
+   */
+  function withAmazonTag(url, tag) {
+    var u = String(url || '');
+    if (!/^https?:\/\/(?:www\.)?amazon\.co\.jp(?:[\/?#]|$)/i.test(u)) return u;
+    var hash = '';
+    var hashAt = u.indexOf('#');
+    if (hashAt !== -1) { hash = u.slice(hashAt); u = u.slice(0, hashAt); }
+    var qAt = u.indexOf('?');
+    var base = qAt === -1 ? u : u.slice(0, qAt);
+    var params = qAt === -1 ? [] : u.slice(qAt + 1).split('&').filter(function (kv) {
+      return kv && !/^tag=/i.test(kv);
+    });
+    if (tag) params.push('tag=' + encodeURIComponent(tag));
+    return base + (params.length ? '?' + params.join('&') : '') + hash;
+  }
+
+  /**
    * Amazonの購入URLを組み立てる。優先順位は次のとおり。
-   *   1. 商品マスターの個別URL（既存の amzn.to 短縮リンク等）をそのまま使う
+   *   1. 商品マスターの個別URL（amazon.co.jp の通常URLは tag を設定値に付け替える）
    *   2. ASINがあれば公式形式 /dp/{ASIN}/ref=nosim?tag={ID} を組み立てる
    *   3. キーワード検索URL（誤った商品にリンクするより安全）
    * 生成できないときは空文字を返す（＝ボタンを出さない）。
@@ -213,12 +236,15 @@
     // 0. 非表示ステータス（disabled 等）ならボタンごと出さない
     if (isHiddenStatus(status)) return '';
 
-    // 1. 登録済みの個別URL（短縮URLにはタグが埋まっているのでそのまま使う）
-    //    売り切れ・販売終了ステータスのときは直リンクを信用せず、下の検索へ逃がす
-    if (canUseDirectUrl(status) && isRealUrl(amazon.url)) return amazon.url;
-
     var tag = cfg.amazon.associateTag || '';
     var host = cfg.amazon.host || 'https://www.amazon.co.jp';
+
+    // 1. 登録済みの個別URL
+    //    amazon.co.jp の通常URLなら tag= を設定ファイルの値に付け替える（IDの一元管理）。
+    //    amzn.to 等の短縮URLは中にIDが埋まっていて付け替えられないため、そのまま返す
+    //    （商品マスターには登録しない運用。scripts/test-amazon-links.js で検出）。
+    //    売り切れ・販売終了ステータスのときは直リンクを信用せず、下の検索へ逃がす
+    if (canUseDirectUrl(status) && isRealUrl(amazon.url)) return withAmazonTag(amazon.url, tag);
 
     // 2. ASIN があれば商品ページへ直リンク（Amazon公式のテキストリンク形式）
     //    ASIN も「直リンク」なので、フォールバック対象ステータスでは使わない
@@ -984,6 +1010,7 @@
 
     // リンク生成
     buildAmazonUrl: buildAmazonUrl,
+    withAmazonTag: withAmazonTag,
     buildRakutenUrl: buildRakutenUrl,
     buildYahooUrl: buildYahooUrl,
     getAffiliateLinks: getAffiliateLinks,

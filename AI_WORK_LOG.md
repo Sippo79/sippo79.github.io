@@ -18,6 +18,86 @@
 
 ---
 
+## 2026-11-22（3回目）— CONTROL 11/22 出力にもとづく改善（GTA5・PC BUILD CHECK の価格表示・HTTPS）
+
+- **修正目的**: CONTROL の指摘（GTA5 の低CTR、BTO基準価格19件の期限超過・参考価格と実売相場の差9件、HTTP→HTTPS 未転送）を、リポジトリ・公開履歴・実データと照合して必要な分だけ直す。
+- **変更ファイル**:
+  - GAME PC GUIDE: `game-pc-guide/content/gta5/top.html`・`body.html`・`head.html` → 再生成（`games/gta5.html`・`sitemap.xml`・`data/page-dates.json`・`index.html`、新作ラベル期限切れの `games/battlefield・cod・modern-warfare-4・rainbowsixsiege・wardogs.html`）、`sw.js`（未公開の v21 に注記のみ）
+  - PC BUILD CHECK: `index.html`・`script.js`・`build-profile.js`・`test-build-price.js`・`builds/*.html`（75件・一時フォルダで generate-builds.ps1 を実行し差分だけ反映）・`sw.js`（未公開の v20 に注記のみ）
+  - PC BUILDER: `pc-builder/js/pb-app.js`
+- **変更内容**:
+  - GTA5: title/description/結論ボックスの改修（11-15 作業）は 2026-11-18 23:56 JST に公開（Pages run 5b8d0d6）。公開後の確定値は 11/19 の1日だけ（表示36・クリック0・平均10.6位）。11/20〜21 は速報値（表示86・クリック3）。評価できる量がないため title・description・H1・冒頭の書き換えは見送り。見えるクエリ（表示97/約763回）は「gta5 pc」「スペック」「容量」「レガシー」「gta6 pc おすすめ」で、冒頭（Enhanced/Legacy の区別・推奨・容量）が答えている。公式要件は Steam ストアの Enhanced/Legacy 掲載要件と全項目一致を確認（Rockstar サポートは今回もタイムアウト）。GTA6 は Rockstar 公式サイトで「Out Now・2026年11月19日・PS5/Xbox Series X|S」（PC の記載なし）を確認し、「（予定）」「発売予定は家庭用ゲーム機のみ」「11月15日時点」を発売済みの表現・11月22日時点に修正（FAQ の構造化データも）。
+  - PC BUILD CHECK: 価格の値は変えていない（下記）。静的75ページの予算帯ラベルが「予算目安」のまま（11-15 の再生成で漏れ。診断画面・トップは「予算帯（2026年9月時点の価格で選定）」）→ 統一。予算の選択欄の説明に基準月「2026年9月」を明記（価格データの _meta.updated から実行時にも上書き、テストで一致を検査）。選択肢の根拠の無い「★人気」を削除。結果カードの「想定価格」を「参考価格」に（時点は下段に表示）。メモリの理由文「予算内に収めるため16GB」→「価格を抑えるため16GB」（9ページ）。
+  - PC BUILDER: スマホ上部バーの合計が、価格不明パーツを除いた額でも「約X万円」と全部込みに見えた → 除外があれば「〜」と title を付ける（例: 構成例 creator-4k は約52.7万円〜。価格不明3点・目安のみ1点）。
+- **価格を更新しなかった理由**: part-prices.json（BTO基準・2026-09-03）を今の価格に直すには構成が近い BTO 完成品の掲載価格が要るが、11-15 の記録（ドスパラ）では完全一致0・CPU+GPU一致15構成（概算の1.25〜1.85倍）・60構成は販売例なし。GPU の実売中央値はグラボ単体の小売価格で BTO 計算に代入できない。さらに RTX 5050 は掲載3製品（5製品未満）、RTX 5060 Ti は16GB版のみの中央値で、構成側は VRAM を指定していない。値を変えると75構成中多数が予算帯を外れ、予算区分の見直し（運営者の判断事項）とセットになる。確認日の更新もしていない。
+- **代表構成**（FHD・MMO・15万円、id 6：Ryzen 5 7500F / RTX 5060 / 32GB / 1TB）: 表示額 約16万円（156,000円＝CPU 26,000＋GPU 57,000＋マザボ 20,000＋メモリ 16,000＋SSD 12,000＋BTO分 25,000）は変更前後で同じ。予算判定は +4%（許容 +15% 以内）で超過表示なし・「予算内」とは書かない（変更前後で同じ）。変わったのはラベル（静的ページ「予算目安」→「予算帯（2026年9月時点の価格で選定）」、結果カード「想定価格」→「参考価格」）。比較できる販売例は GALLERIA XGR5M-R56-GD 234,980円（16GB/500GB・2026-11-15）。
+- **HTTPS**: 2026-11-22 も再現（`http://sippo-pc.jp/` と GTA5 が 200・Location なし）。CONTROL の本番応答確認を再実行し記録を更新。GitHub の Settings → Pages →「Enforce HTTPS」の確認は運営者の作業。
+- **検証**: 全テスト成功（test-build-price 364・test-build-profile 6561・test-build-check 145・test-pc-builder 4757・PC BUILD CHECK SW 47・test-cross-links 63 ほか）。scripts/catalog/test-catalog.js だけ失敗するが、HEAD の pc-builder/data/prices.json に gpuChips が無いことによる既存の不具合で今回の変更と無関係（validate・build --check は OK）。ローカル配信で GTA5（冒頭・GTA6 節）・PC BUILD CHECK（選択欄・結果カード・注記・静的ページ）・PC BUILDER（スマホのバー）を PC 1440px・スマホ 390px で表示し、JS エラー0・横はみ出しなし。
+- **未対応・次にやること**: GTA5 は 11/19〜12/16（28日）の確定値を、改修前 10/22〜11/18 と比較（12/19ごろ確定）。BTO 基準価格の更新か予算区分の見直しかは運営者の判断待ち。test-catalog.js の HEAD 参照の修正。
+- **別AIへの引き継ぎ注意点**: GTA5 の title/description は 11/18 公開のため、比較期間が取れるまで変えない。part-prices.json の確認日だけを更新して警告を消さないこと。
+
+## 2026-11-22（2回目）— Sippo CONTROL：アクセス分析の不足分を補完（検索からの訪問・匿名化の明示・表示の不具合）
+
+- **修正目的**: 同日1回目のアクセス分析ダッシュボードを実データ・実画面で点検し、依頼項目のうち未達だった「GA4 で検索経由のアクセスを獲得しているページ」と、見落としやすい注意点・表示の不具合を直す。
+- **変更ファイル**（`_control/`・ローカル専用）: `lib/store.js`・`lib/ga4.js`（データセット `ga4-landing-channel` 追加・初回取得の開始日をそろえる・`rangeFor` を export）・`lib/dashboard.js`・`lib/report.js`・`public/app.js`・`public/app.css`・`test/test-dashboard.js`・`README.md`
+- **変更内容**:
+  - GA4 の landingPage × sessionDefaultChannelGroup を日別に取得（初回 2026-08-16〜11-21、312行。既存 GA4 データと同じ開始日）。サイト全体のセッション＝ランディング合計＝ランディング×チャネル合計、自然検索：ga4-sources＝ランディング×チャネル、を 7/28/90日で突き合わせて一致を確認。
+  - 全体状況：GA4 の4枚目を「検索からの訪問」（Organic Search のセッション・前期間比・訪問全体に占める割合）に。説明文だけだったタイルを縮小。
+  - 閲覧ページ：列「検索から入った訪問（GA4）」を追加、列見出しに計測元（GA4／検索）を表示、「検索から来ている」タブは GA4 の自然検索入口 → Search Console クリックの順。行の展開に「閲覧のうち、このページから始まった訪問（うち自然検索）」。
+  - 検索キーワード：検索語が分かるクリックが 80% 未満なら上部に明示（実データ 28日：3/36回＝8.3%）。
+  - 不具合: ナビの「改善候補」に赤い「0」が出ていた（CSS の display が hidden 属性を上書き）→ `[hidden]` を優先。サイドバーと健康診断の時刻が UTC のまま表示されていた → 日本時間に。
+  - GPT 出力: `dashboard_pages.csv` の末尾に ga4_landing_* 6列（既存列の順序は不変）、`dashboard_checks.json` に landing・views.organic。
+- **検証**: CONTROL 273件・ダッシュボード 119件（+23）すべて成功。実データで headless Chrome により PC 1440px・スマホ 390px を表示：JSエラー0・ページの横はみ出しなし・タブ切替・行の展開を確認。実データの GPT 出力 ZIP で CSV の値が画面と一致。
+- **未対応・次にやること**: GA4 の pageTitle は未取得（タイトルはリポジトリの現在の HTML）。Organic Search は Google 以外も含むため Search Console のクリックと一致しない（画面に明記）。検索語の 9割超が匿名化されており、キーワード単位の判断はページ単位の数値と併せて見る必要がある。
+- **別AIへの引き継ぎ注意点**: `ga4-landing-channel` を消すと次回同期で ga4-site-daily の最初の日から取り直す。GA4 の `SCHEMA` を上げると全 GA4 データセットを取り直す。
+
+## 2026-11-22 — Sippo CONTROL：アクセス分析ダッシュボード（全体状況・検索キーワード・閲覧ページ）
+
+- **修正目的**: 検索キーワードや閲覧ページの状況を毎日短時間で把握できるようにする。取得機能は増やさない。
+- **変更ファイル**（`_control/` は公開リポジトリ外・ローカル専用）: `lib/dashboard.js`（新規）・`server.js`（`/api/dash/*`）・`public/app.js`・`public/app.css`・`public/index.html`・`lib/report.js`（GPT出力にファイル追加）・`test/test-dashboard.js`（新規）・`README.md`
+- **変更内容**:
+  - 現状の問題: GA4 の閲覧数・ユーザー数・ページ別閲覧は GPT 出力にしか無く、人間用画面に出ていなかった。検索語→ページ／ページ→検索語の行き来ができなかった。GA4 で `/x/` と `/x/index.html` が別ページに分かれていた。
+  - 全体状況を作り直し（検索4指標＋閲覧2指標・データの状態・確認すべきこと・上位ランキング・推移1枚）。従来の運営状況（要対応・健康診断・パーツ・クリック）は下に残した。
+  - 検索キーワード画面・閲覧ページ画面を追加（タブ・検索・並び替え・行の展開・公開ページへのリンク）。従来の「検索分析」は「検索の詳細」として残した。
+  - GA4 の期間は GA4 の推定確定最終日まで（速報値の日を含めない）。既存の期間集計（ga4/periods.json）がこの期間を持っているのでユーザー数も出る。
+- **検証**: 新テスト96件・既存273件すべて成功。実データで headless Chrome により PC（1440px）・スマホ（390px）を表示し、JSエラー0・横はみ出しなし・行の展開・タブ・90日の比較不可表示を確認。
+- **未対応・次にやること**: ページ別の「自然検索からのセッション」（GA4 の landingPage×チャネル）は取得していない（取得条件の変更が必要）。GA4 の pageTitle は取得していない（タイトルはリポジトリの HTML から）。GPT出力の fetch_log.json / summary.json に GA4 の数字のプロパティIDが入る（以前から。認証情報ではない）。
+- **別AIへの引き継ぎ注意点**: 判定のしきい値は `lib/dashboard.js` の `DASH_RULES`（`issues.js` の重要度ルールとは別）。検索（GSC）と閲覧（GA4）を同じ人の行動として結び付ける表示を足さないこと。
+
+## 2026-11-21（2回目）— Amazonリンク修正の公開前最終確認
+
+- **修正目的**: 新ID `sippo11-22` への切り替えを公開前に検証し、最小限の修正を行う。
+- **変更ファイル**: `shared/affiliate/affiliate-master.json`（case_atx の Amazon 検索語の誤記「ミドルタワ」→「ミドルタワー」）・`affiliate.js` / `affiliate-config.js`（コメントのみ）・`shared/affiliate/README.md`・`PROJECT_STATUS.md`・`pc-builder/README.md`（PA-API 廃止・Creators API の説明へ更新）・`scripts/test-amazon-links.js`（履歴URLを使わない検査を追加）
+- **確認内容**:
+  - ローカルサーバー＋headless Chrome で購入リンクを出す193ページ＋動的ページ5件を実描画。Amazonリンク364本（87種）すべて amazon.co.jp・`tag=sippo11-22` ちょうど1つ・旧ID/短縮URLなし。
+  - `previousUrl` / `previousNote` を読む公開JSは無く、全商品の描画にも履歴URLは出ない（テスト化）。`_control` は Git 管理外・`_config.yml` で配信除外。
+  - 検索語: マスター149件・PC BUILDER 実行時91件を目視。誤記1件のみ修正（楽天側の同じ誤記は範囲外のため未修正）。
+  - `scripts/catalog/test-catalog.js` の失敗は、`git show HEAD:pc-builder/data/prices.json` を「移行前」とみなす比較が、移行コミット 5b8d0d6 以降 `gpuChips` 無しで落ちるもの。クリーンな HEAD のワークツリーでも同じ TypeError を確認＝今回と無関係。
+  - Creators API: 公式ドキュメントで PA-API 5.0 廃止（HTTP 403）・Creators API は「適格販売の実績＋最終承認済み」のみ（公式に件数の明記なし）・OAuth 2.0・キャッシュ（Offers 1時間／画像・商品情報 1日）を確認し、古い「30日で3件」の記述を修正。
+- **未対応・次にやること**: アソシエイト・セントラルで `sippo11-22` の有効性を Link Checker 等で確認（運営者）。楽天の case_atx 検索語の誤記。test-catalog.js の比較元を HEAD 固定から移行前コミットへ直すか（別作業）。
+- **別AIへの引き継ぎ注意点**: test-catalog.js の失敗はアフィリエイト変更と無関係。直す場合は `HEAD:` を移行前のコミット（90c45af）へ。
+
+## 2026-11-21 — AmazonアソシエイトIDを sippo11-22 へ変更し、IDを設定ファイル1か所に一元化
+
+- **修正目的**: Amazonアソシエイトの新トラッキングID（`sippo11-22`）へ切り替える。旧ID `sippo79-22` は `amzn.to` 短縮URLの中に固定されており、設定を変えても追従しなかったため、IDを `affiliate-config.js` だけで決まる形にする。
+- **変更ファイル**: `shared/affiliate/affiliate-config.js`（associateTag）・`affiliate.js`（`withAmazonTag()` 追加・公開）・`affiliate-master.json`（v6）・`README.md` / `gpu-guide/affiliate-links.js`・`gpu-guide/affiliate-master.json`・`pc-build-check/script.js`（未参照の旧データ）/ `gpu-guide/sw.js`（v21）・`game-pc-guide/sw.js`（v21）・`pc-build-check/sw.js`（v20）/ `scripts/test-amazon-links.js`（新規）・`scripts/test-affiliate-cards.js`・`scripts/test-privacy.js`・`scripts/check-affiliate-links.js`
+- **変更内容**:
+  - 洗い出し: 公開ファイル中のAmazonリンクは `amzn.to` 短縮URL 38種（マスター products 23件・legacy 19件・未参照の旧データ2ファイル）。リダイレクト先（Locationヘッダーのみ取得）を全件確認し、**すべて旧ID入りの「検索結果ページ」**（商品ページ行きは0件）。ASIN登録は0件。
+  - マスター products の23件は `amazon.url` を空にし、旧URLと旧検索語を `previousUrl` / `previousNote` に記録。以後は `keyword` による検索URL（`/s?k=…&tag=` を affiliate.js が設定値で生成）になる。検索語は旧リンクと同じGPU（例: 旧「rtx3060」→ 新「GeForce RTX 3060」）。**rtx4070tisuper だけは旧リンクが「rtx 4070ti」（SUPERなし）を検索していた誤りがあり、新リンクで「GeForce RTX 4070 Ti SUPER」に正された。**
+  - legacy（旧形式の保管データ・未参照）と旧データ2ファイルの短縮URLも空に。
+  - `buildAmazonUrl()`: マスターの `url` が amazon.co.jp の通常URLなら `tag=` を設定値に付け替える（旧tagは除去・他パラメータ/ハッシュ維持）。amazon.co.jp 以外（amzn.to 等）は従来どおり触らない。ボタン文言・表示・計測属性は変更なし（もともと全件「探す」表示）。
+  - `check-affiliate-links.js`: Amazonの着地URLの `tag=` が設定値と違えば「要確認」。
+  - 新規ASIN直リンクは作っていない（PA-API未使用・スクレイピングしない方針のため、ASINを正確に確認できる手段が無い）。
+- **影響範囲**: Amazonの購入ボタンを出す全ページ（GPU GUIDE・PC BUILD CHECK・GAME GUIDE・PC BUILDER・upgrade・pc-builds-hub）。リンク先は同じGPUの検索結果のまま、tag だけ新IDに。
+- **検証**: 新規 `test-amazon-links.js` 825件成功（全149商品の生成URLが amazon.co.jp・tag=sippo11-22 ちょうど1つ・/dp/ はASINのある商品だけ、旧ID/短縮URL/tag直書きの残存なし、必須表記）。旧IDに戻すと失敗することも確認。既存テスト全件成功（`scripts/catalog/test-catalog.js` のみ変更前から失敗＝既存の不具合）。生成URL5件に実アクセスし HTTP 200・tag 維持を確認。
+- **未対応・次にやること**:
+  - アソシエイト管理画面で `sippo11-22` が有効なトラッキングIDか、運営者が確認する（公開後、レポートにクリックが計上されるか）。
+  - 旧ID `sippo79-22` の短縮URLはAmazon側で生きているため、SNS等サイト外に貼った分は旧IDのまま。
+  - ASIN直リンクは、運営者がアソシエイト管理画面（SiteStripe 等）で商品を確認したものだけ `asin` に入れる。
+- **別AIへの引き継ぎ注意点**:
+  - Amazonの `url` に `amzn.to` を入れない（IDが固定される）。直リンクは `asin`。`test-amazon-links.js` が検出する。
+  - アソシエイトIDを変えるときは `affiliate-config.js` の1行だけ＋SWのキャッシュ版を上げる。
+
 ## 2026-11-18（4回目）— RTX 5070・RTX 5060 の紹介製品を発行画像リンクの商品へ変更
 
 - **修正目的**: 保留していた2製品について、カードの製品を発行リンクの商品に変え、写真・案内のどちらからも書かれた製品にたどり着けるようにする。
