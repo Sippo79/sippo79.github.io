@@ -2,7 +2,7 @@
  *  LAPTOP GUIDE（ノートPC 性能比較） — 画面ロジック
  *  依存ライブラリなし。データは data/laptops.js（window.LAPTOP_GUIDE_DATA）。
  *
- *  採点・表示の約束（詳しくは DATA-GUIDE.md）
+ *  採点・表示の約束
  *   - 比較バー＋差の％を出すのは「同じベンチマーク・版・条件・種別・
  *     サンプル区分」の実測スコアが2台以上そろったときだけ。
  *   - それ以外のスコアは値と条件を文字で示し「比較対象外」とする。
@@ -26,6 +26,7 @@
   var ALL = DATA.laptops;
   var BY_ID = {};
   ALL.forEach(function (l) { BY_ID[l.id] = l; });
+  var CPU_REF = DATA.cpuModelReference || { models: {} };
   var CHIPS = (DATA.gpuChipReference && DATA.gpuChipReference.chips) || [];
   var CHIP_BY_ID = {};
   CHIPS.forEach(function (c) { CHIP_BY_ID[c.id] = c; });
@@ -255,7 +256,7 @@
     return '<article class="lp-card' + (isSelected(l.id) ? ' is-selected' : '') + (l.sample ? ' is-sample' : '') + '" aria-labelledby="' + esc(titleId) + '">'
       + '<div class="lp-card__top">' + dataBadge(l) + '<ul class="tag-list" aria-label="用途の目安">' + uses + '</ul></div>'
       + '<h3 class="lp-card__title" id="' + esc(titleId) + '">' + esc(l.model) + '</h3>'
-      + '<p class="lp-card__config">' + esc(l.config) + (isNum(l.modelYear) ? ' ・ ' + esc(l.modelYear) + '年' : '') + '</p>'
+      + '<p class="lp-card__config">' + esc(l.config) + (isNum(l.modelYear) ? ' ・ ' + esc(l.modelYear) + '年' : '') + refLabel(l) + '</p>'
       + (l.catalogNote ? '<p class="lp-card__selection">' + esc(l.catalogNote) + '</p>' : '')
       + (l.marketEvidence ? '<a class="lp-card__market" href="' + esc(l.marketEvidence.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.marketEvidence.label) + '<span class="visually-hidden">（新しいタブ）</span></a>' : '')
       + (l.awardEvidence ? '<a class="lp-card__market lp-card__award" href="' + esc(l.awardEvidence.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.awardEvidence.label) + '<span class="visually-hidden">（新しいタブ）</span></a>' : '')
@@ -302,6 +303,21 @@
   }
 
   /* ------------------------------ STEP 3: 比較 ------------------------------ */
+  function cpuRef(l) { return CPU_REF.models[l.id] || null; }
+  function gpuRef(l) { return l.gpu && CHIP_BY_ID[l.gpu.chipRef] || null; }
+  function refLabel(l) {
+    var labels = [];
+    if (cpuRef(l)) labels.push('CPU');
+    if (gpuRef(l)) labels.push('GPU');
+    return labels.length ? ' <span class="kind kind--part">' + labels.join('・') + '参考スコアあり</span>' : '';
+  }
+  function referenceCell(number, title, meta, url, date) {
+    return '<span class="cell-val">' + esc(number.toLocaleString('ja-JP')) + ' pt</span>'
+      + '<span class="cell-meta">' + esc(meta) + ' · <a href="' + esc(url)
+      + '" target="_blank" rel="noopener noreferrer">出典<span class="visually-hidden">：' + esc(title)
+      + '（新しいタブ）</span></a></span>'
+      + '<span class="cell-meta">確認日 ' + esc(date) + '</span>';
+  }
   function scoreKey(l, s) {
     return [s.benchmark, (DATA.benchmarks[s.benchmark] || {}).version, s.condition, s.kind, l.sample ? 'sample' : 'real'].join('|');
   }
@@ -396,8 +412,30 @@
       { bar: true, bestText: '最も軽い', diffText: function (d) { return (sel.some(function (l) { return l.weightApprox; }) ? '約' : '') + '+' + Math.round(d * 1000) + 'g 重い'; } });
     numRow('持ち運び', '画面サイズ', function (l) { return l.display && l.display.sizeInch; },
       function (v) { return v + '型'; }, 'neutral');
-    scoreRow('CPU性能', 'cpu');
-    scoreRow('GPU性能', 'gpu');
+    // 同条件の実機測定は別行。全機種が未掲載なら空欄の行を増やさない。
+    ['cpu', 'gpu'].forEach(function (kind) {
+      if (sel.some(function (l) { return l.scores && l.scores[kind] && isNum(l.scores[kind].value); })) {
+        scoreRow(kind === 'cpu' ? 'CPU性能' : 'GPU性能', kind);
+      }
+    });
+    function referenceRow(label, getter, key, isCpu, note) {
+      var refs = sel.map(getter);
+      if (!refs.some(Boolean)) return;
+      var equal = refs.every(function (x) {
+        return x && refs[0] && x[key] === refs[0][key] && (isCpu ? x.run === refs[0].run : x.id === refs[0].id);
+      });
+      rows.push({
+        group: '性能の目安（公開ベンチマーク）', label: label, note: note, same: equal,
+        cells: refs.map(function (x) {
+          if (!x) return na('参考スコアの掲載なし');
+          var meta = isCpu ? (x.run ? '単発投稿（8GB・版 ' + x.version + '）' : '機種別の投稿平均') : 'GPUチップ別の投稿中央値';
+          return referenceCell(x[key], label, meta, x.url, isCpu ? CPU_REF.checkedAt : DATA.gpuChipReference.checkedAt);
+        })
+      });
+    }
+    referenceRow('CPU：1コア（Geekbench 6）', cpuRef, 'single', true, '軽めの処理の目安。集計には異なる構成・測定条件が含まれます。');
+    referenceRow('CPU：全コア（Geekbench 6）', cpuRef, 'multi', true, '複数コアを使う処理の目安。単発投稿と機種別平均は区別しています。');
+    referenceRow('GPU：3D描画（Steel Nomad）', gpuRef, 'score', false, 'チップの参考値。GPU電力・冷却が異なるため、同名GPUでも実機性能は同じとは限りません。');
     textRow('構成', '発売・発表年', function (l) { return isNum(l.modelYear) ? l.modelYear + '年' : null; });
     textRow('構成', 'OS', function (l) { return l.os; });
     textRow('構成', 'CPU', function (l) { return l.cpu && l.cpu.name; });
@@ -424,7 +462,7 @@
       var vals = withV.map(getter);
       var t = lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
       var o = lower ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
-      if (t === o) return { tie: true };
+      if (t === o) return { tie: true, t: t, missing: sel.length - withV.length };
       var winners = withV.filter(function (l) { return getter(l) === t; });
       return { winners: winners, t: t, o: o, missing: sel.length - withV.length };
     }
@@ -440,7 +478,7 @@
     // 持ち運び
     var w = bestBy(function (l) { return l.weightKg; }, true);
     out.push({ highlight: !!w && !w.tie, k: '持ち運びやすさ', v: !w ? '重さが2台以上そろっていないため判断できません。'
-      : w.tie ? '重さは同じです（仕様上の差なし）。'
+      : w.tie ? (w.missing ? '重さを確認できた機種は同じです。' : '重さは同じです（仕様上の差なし）。')
       : '<strong>' + esc(names(w.winners)) + '</strong>（最も重い機種より' + (sel.some(function (l) { return l.weightApprox; }) ? '約' : '') + ' ' + Math.round((w.o - w.t) * 1000) + 'g 軽い）' + (w.missing ? '。重さ掲載なしの機種は除外' : '') });
 
     // 画面
@@ -462,7 +500,7 @@
         gpuHasSpecDifference = true;
         gv = '<strong>' + esc(names(disc)) + '</strong>（独立GPUを搭載。実機スコアが未登録のため、GPUの種類だけで判断）';
       } else if (disc.length) {
-        gv = '実機の同条件スコアが未登録のため、どれが速いかは判断しません。GPUの違いは下の「GPUチップの目安」（実機スコアではない参考値）を参照してください。';
+        gv = '実機の同条件スコアが未登録のため、どれが速いかは判断しません。GPUの違いは下の「性能の目安」（実機スコアではない参考値）を参照してください。';
       } else {
         gv = 'どれもCPU内蔵GPUです。3Dゲームで差がつくかは実機スコアが未登録のため判断しません。';
       }
@@ -480,14 +518,14 @@
       var cpus = sel.map(function (l) { return l.cpu && l.cpu.name; });
       cv = cpus.every(function (c) { return c && c === cpus[0]; })
         ? '同じCPU（' + esc(cpus[0]) + '）です。冷却・電力設定による差は未確認です。'
-        : '実機の同条件スコアが未登録のため判断しません。';
+        : (sel.some(cpuRef) ? '条件をそろえた実機比較ではありません。下の比較表でGeekbench 6の参考値を確認できます。' : '選択中の機種に同条件のスコアはありません。');
     }
     out.push({ highlight: !!cg, k: '処理の速さ（CPU）', v: cv });
 
     // メモリ
     var m = bestBy(function (l) { return l.memoryGB; }, false);
     out.push({ highlight: !!m && !m.tie, k: '同時作業向けのメモリ', v: !m ? 'メモリ容量が2台以上そろっていないため判断できません。'
-      : m.tie ? 'メモリ容量は同じです（' + m.t + 'GB）。'
+      : m.tie ? (m.missing ? '確認できた機種は同じメモリ容量です（' : 'メモリ容量は同じです（') + m.t + 'GB）。'
       : '<strong>' + esc(names(m.winners)) + '</strong>（' + m.t + 'GB。少ない機種より ' + (m.t - m.o) + 'GB 多い）' });
 
     // SSD
@@ -613,7 +651,12 @@
       + (other.length ? '<details class="verdict__details"><summary>同じ項目・判断できない項目</summary><dl>' + other.map(verdictEntry).join('') + '</dl></details>' : '')
       + '<p class="verdict__note">メーカー仕様と、条件のそろった実測から分かる範囲です。総合順位ではありません。</p></div>';
 
-    html += '<h3 class="cmp-detail-title" id="cmp-detail-title">スペックの差を詳しく見る</h3>';
+    html += '<h3 class="cmp-detail-title" id="cmp-detail-title">性能スコアとスペックの差</h3>';
+    if (sel.some(function (l) { return cpuRef(l) || gpuRef(l); })) {
+      html += '<p class="notice">参考スコアは同じ指標の中で見てください。機種間の勝敗やFPSは示していません。同じ値の行も見るには「違いだけ表示」を外してください。</p>';
+    } else {
+      html += '<p class="notice">選択中の機種には、掲載できる参考スコアがありません。下の比較表ではメーカー公式仕様を見比べられます。</p>';
+    }
     if (cs) html += '<p class="notice cmp-case-note">' + esc(cs.note) + '</p>';
     // ツール
     html += '<div class="cmp-tools">'
@@ -658,7 +701,7 @@
       html += '<p class="cmp-hidden-note">同じ値の ' + (rows.length - visible.length) + '項目を非表示にしています。</p>';
     }
 
-    html += '<div class="chipref chipref--compare" aria-labelledby="chipref-cmp-title">' + chipRefBlock(sel, 'h3', 'chipref-cmp-title') + '</div>';
+    if (sel.some(gpuRef)) html += '<div class="chipref chipref--compare" aria-labelledby="chipref-cmp-title">' + chipRefBlock(sel, 'h3', 'chipref-cmp-title') + '</div>';
     html += sourcesBlock(sel);
     root.innerHTML = html;
   }

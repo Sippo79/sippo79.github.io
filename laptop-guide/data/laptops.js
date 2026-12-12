@@ -7,7 +7,6 @@
  *  ・分からない値は推測で埋めず null にしてください（画面では「掲載なし」）。
  *  ・sample: true の記録は架空データ。画面で必ず「サンプル」と表示され、
  *    既定では一覧に出ず、実データとは同じ比較バーに並びません。
- *  ・追加手順・採点方針は ../DATA-GUIDE.md を参照。
  * ===================================================================== */
 window.LAPTOP_GUIDE_DATA = {
   schemaVersion: 2,
@@ -17,7 +16,7 @@ window.LAPTOP_GUIDE_DATA = {
    *  機種構成の実測スコア用ベンチマーク定義
    *  スコアは「benchmark + version + condition + kind + sample」が
    *  すべて一致するものどうしだけを比較バーにします。
-   *  現時点で実データの実測スコアは未登録（公式照合済み6構成の scores は null）。
+   *  現時点で実データの実測スコアは未登録（各構成の scores は null。外部集計は別枠で管理）。
    *  sample-* はサンプル機専用の架空指標です。
    * ------------------------------------------------------------------ */
   benchmarks: {
@@ -42,7 +41,7 @@ window.LAPTOP_GUIDE_DATA = {
    *  同じノートPC用GPUを使ったユーザー投稿の中央値。製品本体の計測値でも
    *  予測FPSでもない。TGP・冷却・個体・設定は揃っていない。
    *  機種側は gpu.chipRef にここの id を入れると比較画面に表示される。
-   *  CPU・内蔵GPUは未掲載。
+   *  内蔵GPUはこの指標では未掲載。
    * ------------------------------------------------------------------ */
   gpuChipReference: {
     title: 'GPUチップの目安（実機スコアではありません）',
@@ -54,8 +53,50 @@ window.LAPTOP_GUIDE_DATA = {
     chips: [
       { id: 'rtx-5050-laptop', name: 'GeForce RTX 5050 Laptop GPU', score: 2130, url: 'https://benchmarks.ul.com/hardware/gpu/NVIDIA%20GeForce%20RTX%205050%20%28notebook%29%2Breview' },
       { id: 'rtx-5060-laptop', name: 'GeForce RTX 5060 Laptop GPU', score: 2639, url: 'https://benchmarks.ul.com/hardware/gpu/NVIDIA%2BGeForce%2BRTX%2B5060%2B%28notebook%29' },
-      { id: 'rtx-4060-laptop', name: 'GeForce RTX 4060 Laptop GPU', score: 2267, url: 'https://benchmarks.ul.com/hardware/gpu/NVIDIA%2BRTX%2B4060%2B%28notebook%29' }
+      { id: 'rtx-4060-laptop', name: 'GeForce RTX 4060 Laptop GPU', score: 2267, url: 'https://benchmarks.ul.com/hardware/gpu/NVIDIA%2BRTX%2B4060%2B%28notebook%29' },
+      { id: 'rtx-4050-laptop', name: 'GeForce RTX 4050 Laptop GPU', score: 1786, url: 'https://benchmarks.ul.com/hardware/gpu/NVIDIA%2BRTX%2B4050%2B%28notebook%29/review' },
+      { id: 'rtx-5070-laptop', name: 'GeForce RTX 5070 Laptop GPU', score: 3012, url: 'https://benchmarks.ul.com/en-sc/compare/best-gpus?amount=0&minRating=0&reverseOrder=true&sortBy=POPULARITY&types=MOBILE' },
+      { id: 'rtx-5070-ti-laptop', name: 'GeForce RTX 5070 Ti Laptop GPU', score: 3847, url: 'https://benchmarks.ul.com/en-sc/compare/best-gpus?amount=0&minRating=0&reverseOrder=true&sortBy=POPULARITY&types=MOBILE' }
     ]
+  },
+
+  // Geekbench Browserの機種別集計と、単発投稿は区別する。
+  cpuModelReference: {
+    checkedAt: '2026-12-12',
+    models: {
+      "apple-mba13-m5-16-512": {
+        "single": 3579,
+        "multi": 17055,
+        "url": "https://browser.geekbench.com/macs/macbook-air-13-inch-2026-10c-cpu-8c-gpu"
+      },
+      "apple-mba15-m5-16-512": {
+        "single": 3580,
+        "multi": 17074,
+        "url": "https://browser.geekbench.com/macs/macbook-air-15-inch-2026-10c-cpu-10c-gpu"
+      },
+      "apple-mbp14-m5-24-1000": {
+        "single": 3650,
+        "multi": 17921,
+        "url": "https://browser.geekbench.com/macs/macbook-pro-14-inch-2025"
+      },
+      "apple-macbook-neo-8-256": {
+        "single": 2930,
+        "multi": 7265,
+        "url": "https://browser.geekbench.com/macs/macbook-neo"
+      },
+      "apple-mba15-m2-8-256": {
+        "single": 2348,
+        "multi": 9571,
+        "url": "https://browser.geekbench.com/macs/mac14-15"
+      },
+      "apple-mba13-m3-8-256": {
+        "single": 3023,
+        "multi": 11658,
+        "run": true,
+        "version": "6.3.0",
+        "url": "https://browser.geekbench.com/v6/cpu/5740966"
+      }
+    }
   },
 
   /* 出典の種類（画面の凡例にも使う） */
@@ -77,7 +118,7 @@ window.LAPTOP_GUIDE_DATA = {
         "apple-mba13-m3-8-256",
         "apple-mba13-m5-16-512"
       ],
-      "note": "掲載構成では、新しいM5機はメモリ16GB・SSD 512GB、M3機は8GB・256GB。CPU性能の倍率は実機データがないため表示しません。"
+      "note": "掲載構成では、新しいM5機はメモリ16GB・SSD 512GB、M3機は8GB・256GB。CPU欄ではM3の単発投稿とM5の機種別平均を区別しています。"
     },
     {
       "id": "creator-2024-vs-2026",
@@ -113,7 +154,7 @@ window.LAPTOP_GUIDE_DATA = {
       id: 'asus5050-vs-asus5060',
       title: '同じ重さ・CPUでGPUだけ違う',
       ids: ['asus-tuf-a14-fa401uh-r7r505016g', 'asus-tuf-a14-fa401um-r7r506016g'],
-      note: '公称GPU最大電力・専用メモリ容量は同じでも別のGPUです。実測値が未登録のため、具体的な性能差は未確認です。'
+      note: '公称GPU最大電力・専用メモリ容量は同じでも別のGPUです。GPUチップごとの参考スコアも確認できますが、本体ごとの性能差とは別です。'
     }
   ],
 
@@ -487,7 +528,7 @@ window.LAPTOP_GUIDE_DATA = {
         "type": "discrete",
         "tgpW": null,
         "vramGB": 12,
-        "chipRef": null
+        "chipRef": "rtx-5070-ti-laptop"
       },
       "memoryGB": 32,
       "storageGB": 1000,
@@ -684,7 +725,7 @@ window.LAPTOP_GUIDE_DATA = {
         "type": "discrete",
         "tgpW": 80,
         "vramGB": 6,
-        "chipRef": null
+        "chipRef": "rtx-4050-laptop"
       },
       "memoryGB": 16,
       "storageGB": 512,
@@ -791,7 +832,7 @@ window.LAPTOP_GUIDE_DATA = {
         "type": "discrete",
         "tgpW": null,
         "vramGB": 6,
-        "chipRef": null
+        "chipRef": "rtx-4050-laptop"
       },
       "memoryGB": 16,
       "storageGB": 512,
@@ -896,7 +937,7 @@ window.LAPTOP_GUIDE_DATA = {
         "type": "discrete",
         "tgpW": 75,
         "vramGB": 6,
-        "chipRef": null
+        "chipRef": "rtx-4050-laptop"
       },
       "memoryGB": 16,
       "storageGB": 1000,
@@ -948,7 +989,7 @@ window.LAPTOP_GUIDE_DATA = {
         "type": "discrete",
         "tgpW": 105,
         "vramGB": 8,
-        "chipRef": null
+        "chipRef": "rtx-5070-laptop"
       },
       "memoryGB": 64,
       "storageGB": 2000,

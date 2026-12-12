@@ -48,8 +48,8 @@
           <p class="data-notice__label" id="data-notice-title">掲載データについて</p>
           <ul class="data-notice__list">
             <li><span class="kind kind--spec">メーカー仕様</span> 重さ・画面・メモリなどは、各メーカーの公式仕様で照合済みの値です（確認日 2026-12-12）。</li>
-            <li><strong>実機の性能スコアはまだ未登録</strong>です。価格・在庫・バッテリー持続時間・FPSは掲載していません。</li>
-            <li>GPUの性能は、機種とは別枠の<a href="#chip-ref">「GPUチップの目安」</a>だけを参考として載せています。</li>
+            <li><strong>比較表で性能の目安を確認</strong>できます。一部MacのCPUはGeekbench公開値、対応GPUは3DMarkのチップ別中央値です。</li>
+            <li>同一条件の実機比較や予測FPSではありません。<a href="#compare">比較表へ</a> · <a href="#chip-ref">GPU集計の見方</a></li>
           </ul>
           <p class="data-notice__count" id="data-count"></p>
         </div>
@@ -199,13 +199,13 @@
             <h3>CPUも設定と冷却しだい</h3>
             <p>
               同じCPUでも、電源モード（標準／最高パフォーマンス）、電源接続かバッテリー駆動か、本体の冷却で結果が変わります。
-              このページでは測定条件が同じスコアだけを比較バーにしています。
+              CPUの参考スコアでは、機種別平均と1台の投稿を区別しています。
             </p>
           </article>
           <article class="note-card">
             <h3>価格・FPSは載せていません</h3>
             <p>
-              価格・在庫・バッテリー持続時間は時期や構成で変わるため掲載していません。実機のFPS・スコアも、機種・構成・試験名と版・測定条件・出典がそろったものだけを載せる方針です（現在は未登録）。
+              価格・在庫・バッテリー持続時間とFPSは掲載していません。CPU・GPUの公開スコアは測定条件のそろった実機比較ではなく、参考値です。
             </p>
           </article>
           <article class="note-card">
@@ -264,7 +264,7 @@
     </div>
   </footer>
 
-  <script src="data/laptops.js"></script>
-  <script src="laptop-guide.js"></script>
+  <script src="data/laptops.js?v=20261212b"></script>
+  <script src="laptop-guide.js?v=20261212b"></script>
 </body>
 </html>
