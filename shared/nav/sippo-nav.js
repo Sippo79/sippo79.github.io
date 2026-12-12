@@ -79,6 +79,17 @@
       isNew: true,
     },
     {
+      id: 'laptop-guide',
+      action: 'ノートPCを比べる',
+      name: 'LAPTOP GUIDE',
+      short: 'ノートPC比較',
+      desc: '用途や重さで候補を選び、最大3台の違いを確認',
+      url: '/laptop-guide/',
+      match: '/laptop-guide/',
+      icon: '💻',
+      isNew: true,
+    },
+    {
       id: 'game-pc-guide',
       action: 'ゲームに合うPCを調べる',
       name: 'GAME PC GUIDE',

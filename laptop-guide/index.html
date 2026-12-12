@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ノートPC 性能比較 | LAPTOP GUIDE | シッポPC</title>
+  <meta name="description" content="仕事・学業、持ち運び、ゲーム、動画編集の用途からノートPCの候補を選び、最大3台の違いを同じ画面で比較できるガイド（メーカー公式仕様）。" />
+  <link rel="canonical" href="https://sippo-pc.jp/laptop-guide/" />
+  <meta name="theme-color" content="#f8f7f1" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="laptop-guide.css" />
+  <link rel="stylesheet" href="/shared/nav/sippo-nav.css" />
+  <script src="/shared/nav/sippo-nav.js" defer></script>
+</head>
+
+<body data-sippo-theme="light" data-sippo-site="laptop-guide">
+  <a class="skip-link" href="#main">本文へ移動</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="site-logo">LAPTOP <span>GUIDE</span></a>
+      <nav class="header-nav" aria-label="ページ内">
+        <a href="#use" class="header-link">用途から</a>
+        <a href="#list" class="header-link">一覧</a>
+        <a href="#compare" class="header-link">比較</a>
+        <a href="#notes" class="header-link">注意点</a>
+      </nav>
+      <div class="header-services" data-sippo-servicenav></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div>
+          <p class="hero-badge">LAPTOP PERFORMANCE GUIDE</p>
+          <h1 id="hero-title">ノートPC 性能比較</h1>
+          <p class="hero-text">
+            使い方を選ぶと候補が絞れて、気になる2〜3台の
+            「どれくらい違うか」「自分にはどっちか」を一画面で確認できます。
+          </p>
+          <div class="hero-actions">
+            <a class="hero-action-main" href="#use">用途から選ぶ <span aria-hidden="true">↘</span></a>
+            <a class="secondary-btn" href="?compare=apple-mba13-m5-16-512,apple-mba15-m5-16-512&amp;diff=1#compare">比較例を見る <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="data-notice" role="note" aria-labelledby="data-notice-title">
+          <p class="data-notice__label" id="data-notice-title">掲載データについて</p>
+          <ul class="data-notice__list">
+            <li><span class="kind kind--spec">メーカー仕様</span> 重さ・画面・メモリなどは、各メーカーの公式仕様で照合済みの値です（確認日 2026-12-12）。</li>
+            <li><strong>実機の性能スコアはまだ未登録</strong>です。価格・在庫・バッテリー持続時間・FPSは掲載していません。</li>
+            <li>GPUの性能は、機種とは別枠の<a href="#chip-ref">「GPUチップの目安」</a>だけを参考として載せています。</li>
+          </ul>
+          <p class="data-notice__count" id="data-count"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 用途から選ぶ -->
+    <section class="section" id="use" aria-labelledby="use-title">
+      <div class="container">
+        <p class="section-eyebrow">STEP 1</p>
+        <h2 class="section-title" id="use-title">何に使いますか？</h2>
+        <p class="section-lead">用途を選ぶと、その使い方に合う候補と「なぜ合うか」を表示します。</p>
+
+        <div class="use-grid" role="group" aria-label="用途を選ぶ">
+          <button type="button" class="use-btn" data-use="work" aria-pressed="false">
+            <span class="use-btn__icon" aria-hidden="true">📝</span>
+            <span class="use-btn__title">仕事・学業</span>
+            <span class="use-btn__desc">資料作成・オンライン会議・レポート。メモリ容量を重視</span>
+          </button>
+          <button type="button" class="use-btn" data-use="mobile" aria-pressed="false">
+            <span class="use-btn__icon" aria-hidden="true">🎒</span>
+            <span class="use-btn__title">持ち運び</span>
+            <span class="use-btn__desc">通学・通勤で毎日持ち歩く。重さと画面サイズを重視</span>
+          </button>
+          <button type="button" class="use-btn" data-use="game" aria-pressed="false">
+            <span class="use-btn__icon" aria-hidden="true">🎮</span>
+            <span class="use-btn__title">ゲーム</span>
+            <span class="use-btn__desc">3Dゲームを遊ぶ。独立GPUとその電力設定を重視</span>
+          </button>
+          <button type="button" class="use-btn" data-use="video" aria-pressed="false">
+            <span class="use-btn__icon" aria-hidden="true">🎬</span>
+            <span class="use-btn__title">動画編集</span>
+            <span class="use-btn__desc">動画の編集・書き出し。メモリとGPU、保存容量を重視</span>
+          </button>
+        </div>
+
+        <div class="use-result" id="use-result" aria-live="polite">
+          <p class="use-result__placeholder">上のボタンから用途を1つ選んでください。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 一覧と絞り込み -->
+    <section class="section" id="list" aria-labelledby="list-title">
+      <div class="container">
+        <p class="section-eyebrow">STEP 2</p>
+        <h2 class="section-title" id="list-title">候補を探して比較に追加</h2>
+        <p class="section-lead">発売・発表年は確認できた構成のみ表示します。旧モデルの販売状況や中古個体の状態は別途ご確認ください。比較に追加した機種は絞り込み後も残ります（最大3台）。</p>
+
+        <form class="filters" id="filters" role="search" aria-label="ノートPCの絞り込み" onsubmit="return false;">
+          <div class="filters__search">
+            <label for="f-q">型番・CPU・GPUで検索</label>
+            <input type="search" id="f-q" name="q" placeholder="例：RTX 4060、Ryzen 7、FA401UM" autocomplete="off" />
+          </div>
+          <div class="filters__field">
+            <label for="f-use">用途</label>
+            <select id="f-use" name="use">
+              <option value="">すべて</option>
+              <option value="work">仕事・学業</option>
+              <option value="mobile">持ち運び</option>
+              <option value="game">ゲーム</option>
+              <option value="video">動画編集</option>
+            </select>
+          </div>
+          <div class="filters__field">
+            <label for="f-gpu">GPU種別</label>
+            <select id="f-gpu" name="gpu">
+              <option value="">すべて</option>
+              <option value="integrated">CPU内蔵GPU</option>
+              <option value="discrete">独立GPU（Laptop GPU）</option>
+            </select>
+          </div>
+          <div class="filters__field">
+            <label for="f-weight">重さ</label>
+            <select id="f-weight" name="weight">
+              <option value="">指定なし</option>
+              <option value="1.3">1.3kg以下</option>
+              <option value="1.8">1.8kg以下</option>
+              <option value="2.5">2.5kg以下</option>
+            </select>
+          </div>
+          <div class="filters__field">
+            <label for="f-mem">メモリ</label>
+            <select id="f-mem" name="mem">
+              <option value="">指定なし</option>
+              <option value="16">16GB以上</option>
+              <option value="32">32GB以上</option>
+            </select>
+          </div>
+          <div class="filters__field">
+            <label for="f-year">発売・発表年</label>
+            <select id="f-year" name="year">
+              <option value="">すべて（年不明を含む）</option>
+              <option value="2023">2023年</option>
+              <option value="2024">2024年</option>
+              <option value="2025">2025年</option>
+              <option value="2026">2026年</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="list-status">
+          <p id="list-count" class="list-count" aria-live="polite"></p>
+          <button type="button" class="text-btn" id="f-clear">条件をクリア</button>
+        </div>
+        <p class="list-hint" id="list-hint" hidden>重さ・メモリで絞り込むと、その値が「掲載なし」の機種は表示されません。</p>
+
+        <div class="card-grid" id="card-grid"></div>
+        <div class="empty" id="list-empty" hidden>
+          <p class="empty__title">条件に合うノートPCがありません</p>
+          <p>検索語を短くするか、条件を減らしてみてください。比較に追加済みの機種はそのまま残っています。</p>
+          <button type="button" class="secondary-btn" id="f-clear-empty">条件をクリアする</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 比較ビュー -->
+    <section class="section section--compare" id="compare" aria-labelledby="compare-title" tabindex="-1">
+      <div class="container">
+        <p class="section-eyebrow">STEP 3</p>
+        <h2 class="section-title" id="compare-title">比較：どれくらい違う？ 自分にはどっち？</h2>
+        <div id="compare-root"></div>
+      </div>
+    </section>
+
+    <!-- 4. ノートPC固有の注意と凡例 -->
+    <section class="section" id="notes" aria-labelledby="notes-title">
+      <div class="container">
+        <p class="section-eyebrow">BEFORE YOU BUY</p>
+        <h2 class="section-title" id="notes-title">ノートPCならではの注意点</h2>
+        <div class="note-grid">
+          <article class="note-card">
+            <h3>同じGPU名でも性能は同じではない</h3>
+            <p>
+              「RTX 4060 Laptop GPU」のようなノート用GPUは、メーカーが決める電力設定（TGP）や冷却の作りで実際の性能が大きく変わります。
+              名前が同じでも、機種構成ごとの測定値で比べてください。
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>デスクトップ版とは別物</h3>
+            <p>
+              ノート用GPUとデスクトップ用GPUは、名前が似ていても電力設定や性能が異なります。
+              GPU GUIDE などのデスクトップ用スコアをそのまま当てはめないでください。
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>CPUも設定と冷却しだい</h3>
+            <p>
+              同じCPUでも、電源モード（標準／最高パフォーマンス）、電源接続かバッテリー駆動か、本体の冷却で結果が変わります。
+              このページでは測定条件が同じスコアだけを比較バーにしています。
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>価格・FPSは載せていません</h3>
+            <p>
+              価格・在庫・バッテリー持続時間は時期や構成で変わるため掲載していません。実機のFPS・スコアも、機種・構成・試験名と版・測定条件・出典がそろったものだけを載せる方針です（現在は未登録）。
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>macOS と Windows</h3>
+            <p>
+              使いたいソフトやゲームが対応しているOSは機種選びの前提です。性能より先に、対応OSを確認してください。
+            </p>
+          </article>
+          <article class="note-card">
+            <h3>GPU最大電力とACアダプターは別</h3>
+            <p>
+              「GPU最大電力」はメーカーが公表するGPUの電力設定の上限で、ACアダプターの容量とは別の値です。電力が同じでもGPUが違えば性能は異なります。
+            </p>
+          </article>
+        </div>
+
+        <div class="chipref" id="chip-ref" aria-labelledby="chipref-title"></div>
+
+        <h3 class="legend-title" id="legend-title">データの見方（凡例）</h3>
+        <dl class="legend" aria-labelledby="legend-title">
+          <div><dt><span class="kind kind--measured">実測</span></dt><dd>同じ機種構成を、記載の条件で測った値。条件と版がそろうものだけを比較バーにします。</dd></div>
+          <div><dt><span class="kind kind--part">パーツ目安</span></dt><dd>CPU/GPU単体の参考値。機種ごとの電力設定や冷却を反映していないため、実測とは並べて順位をつけません。</dd></div>
+          <div><dt><span class="kind kind--spec">メーカー仕様</span></dt><dd>重さ・画面・メモリなど、メーカー公表の仕様値。</dd></div>
+          <div><dt><span class="na">掲載なし</span></dt><dd>値が確認できていない項目。推測では埋めません。</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- 比較候補バー（選択中のみ表示） -->
+  <aside class="cbar" id="cbar" aria-label="比較候補" hidden>
+    <div class="cbar__inner">
+      <p class="cbar__count" id="cbar-count"></p>
+      <ul class="cbar__chips" id="cbar-chips"></ul>
+      <div class="cbar__actions">
+        <a href="#compare" class="cbar__go" id="cbar-go">比較を見る</a>
+        <button type="button" class="text-btn" id="cbar-clear">すべて解除</button>
+      </div>
+    </div>
+  </aside>
+
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-logo">LAPTOP <span>GUIDE</span></p>
+      <nav aria-label="シッポPCの関連サイト">
+        <ul class="footer-links">
+          <li><a href="https://sippo-pc.jp/">シッポPC トップ</a></li>
+          <li><a href="https://sippo-pc.jp/gpu-guide/">GPU GUIDE</a></li>
+          <li><a href="https://sippo-pc.jp/pc-build-check/">PC BUILD CHECK</a></li>
+          <li><a href="https://sippo-pc.jp/pc-builder/">PC BUILDER</a></li>
+        </ul>
+      </nav>
+      <p class="footer-note">仕様はメーカー公式で照合した時点（2026-12-12）の情報です。購入先・価格・現在販売中かは、メーカーや販売店の最新情報をご確認ください。</p>
+    </div>
+  </footer>
+
+  <script src="data/laptops.js"></script>
+  <script src="laptop-guide.js"></script>
+</body>
+</html>
