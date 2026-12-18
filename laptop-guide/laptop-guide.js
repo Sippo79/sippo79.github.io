@@ -588,9 +588,9 @@
   function casesBlock() {
     var cases = DATA.compareCases || [];
     if (!cases.length) return '';
-    return '<div class="cases" role="group" aria-labelledby="cases-title"><p class="cases__title" id="cases-title">おすすめの比較ケース</p><div class="cases__list">'
+    return '<div class="cases" role="group" aria-labelledby="cases-title"><p class="cases__title" id="cases-title">おすすめの比較ケース</p>' + (state.selected.length ? '<p class="cases__hint">例を選ぶと、選択中の機種が入れ替わります。</p>' : '') + '<div class="cases__list">'
       + cases.map(function (c) {
-        var on = state.caseId === c.id;
+        var on = c.ids.length === state.selected.length && c.ids.every(function (id) { return state.selected.indexOf(id) !== -1; });
         return '<button type="button" class="case-btn' + (on ? ' is-on' : '') + '" data-case="' + esc(c.id) + '" aria-pressed="' + on + '">' + esc(c.title) + '</button>';
       }).join('') + '</div></div>';
   }
@@ -617,7 +617,11 @@
     var html = '';
     if (state.restoreNote) html += '<p class="notice notice--warn" role="status">' + esc(state.restoreNote) + '</p>';
     html += casesBlock();
-    var cs = state.caseId && (DATA.compareCases || []).filter(function (c) { return c.id === state.caseId; })[0];
+    var cs = (DATA.compareCases || []).find(function (c) {
+      return c.ids.length === state.selected.length && c.ids.every(function (id) {
+        return state.selected.indexOf(id) !== -1;
+      });
+    });
 
     if (sel.length < 2) {
       html += '<div class="empty empty--compare">'
@@ -635,6 +639,8 @@
 
     // 比較結果を先に、操作や細かい仕様は後に。
     var judgments = verdicts(sel);
+    var sameTuf = cs && cs.id === 'asus5050-vs-asus5060';
+    var shownSpec = sameTuf ? '<div class="verdict__spec"><p>掲載モデルの仕様の違い</p><strong>RTX 5050 と RTX 5060</strong><span>本体重量とメモリ容量は同じ。実機での速さの差は未確認です。</span></div>' : '';
     function verdictEntry(v) {
       return '<div><dt>' + esc(v.k) + '</dt><dd>' + v.v + '</dd></div>';
     }
@@ -646,8 +652,9 @@
       + '<h3 class="verdict__title" id="verdict-title">自分にはどっち？</h3>'
       + '<p class="verdict__lead">重視する項目を選んで見てください。比較できる違いだけを先にまとめています。</p>'
       + (checks.length ? '<dl class="verdict__check">' + checks.map(verdictEntry).join('') + '</dl>' : '')
+      + shownSpec
       + (highlights.length ? '<dl class="verdict__list">' + highlights.map(verdictEntry).join('') + '</dl>'
-        : '<p class="verdict__quiet">条件のそろった情報からは、はっきりした差を示せません。</p>')
+              : sameTuf ? '' : '<p class="verdict__quiet">条件のそろった情報からは、はっきりした差を示せません。</p>')
       + (other.length ? '<details class="verdict__details"><summary>同じ項目・判断できない項目</summary><dl>' + other.map(verdictEntry).join('') + '</dl></details>' : '')
       + '<p class="verdict__note">メーカー仕様と、条件のそろった実測から分かる範囲です。総合順位ではありません。</p></div>';
 
@@ -657,7 +664,8 @@
     } else {
       html += '<p class="notice">選択中の機種には、掲載できる参考スコアがありません。下の比較表ではメーカー公式仕様を見比べられます。</p>';
     }
-    if (cs) html += '<p class="notice cmp-case-note">' + esc(cs.note) + '</p>';
+    if (cs) html += '<p class="notice cmp-case-note">' + esc(cs.id === 'air13-vs-air15'
+        ? '掲載構成では、13型（13.6インチ）は1.23kg・8コアGPU、15型（15.3インチ）は1.51kg・10コアGPU。13型には別構成もあります。' : cs.note) + '</p>';
     // ツール
     html += '<div class="cmp-tools">'
       + '<label class="switch"><input type="checkbox" id="diff-only"' + (state.diffOnly ? ' checked' : '') + ' /> <span>違いだけ表示</span></label>'
@@ -802,7 +810,7 @@
       state.fUse = applyUse;
       $('f-use').value = applyUse;
       renderList();
-      $('list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('list').scrollIntoView({ block: 'start' });
       $('f-use').focus({ preventScroll: true });
       announce('用途「' + USES[applyUse] + '」で一覧を絞り込みました');
       return;
@@ -850,6 +858,12 @@
   });
 
   /* ------------------------------ 起動 ------------------------------ */
+  var dock = $('cbar');
+  if (dock && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty('--cmp-bar-h', Math.ceil(dock.getBoundingClientRect().height) + 'px');
+    }).observe(dock);
+  }
   restore();
   bindFilters();
   renderCount();
